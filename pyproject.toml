@@ -1,0 +1,60 @@
+[project]
+name = "llm-ghostwriter"
+version = "0.1.0"
+description = "MLOps-powered LLM assistant that adapts to your personal writing style from your social media feed."
+authors = [
+    {name = "ahmedshahriar",email = "ahmed.shahriar.sakib@gmail.com"}
+]
+license = {text = "Apache 2.0"}
+readme = "README.md"
+requires-python = "~3.11"
+dependencies = [
+    "zenml[server] (==0.74.0)",
+    "loguru (>=0.7.2,<0.8.0)",
+    "selenium (>=4.21.0,<5.0.0)",
+    "webdriver-manager (>=4.0.1,<5.0.0)",
+    "beautifulsoup4 (>=4.12.3,<5.0.0)",
+    "html2text (>=2024.2.26,<2025.0.0)",
+    "jmespath (>=1.0.1,<2.0.0)",
+    "chromedriver-autoinstaller (>=0.6.4,<0.7.0)",
+    "qdrant-client (>=1.8.0,<2.0.0)",
+    "langchain (>=0.2.11,<0.3.0)",
+    "sentence-transformers (>=3.0.0,<4.0.0)",
+    "langchain-openai (>=0.1.3,<0.2.0)",
+    "jinja2 (>=3.1.4,<4.0.0)",
+    "tiktoken (>=0.7.0,<0.8.0)",
+    "fake-useragent (>=1.5.1,<2.0.0)",
+    "langchain-community (>=0.2.11,<0.3.0)",
+    "fastapi (>=0.100,<=0.110)",
+    "uvicorn (>=0.30.6,<0.31.0)",
+    "opik (>=0.2.2,<0.3.0)",
+    "pymongo (>=4.6.2,<5.0.0)",
+    "click (>=8.0.1,<9.0.0)",
+    "rich (>=13.7.1,<14.0.0)",
+    "numpy (>=1.26.4,<2.0.0)",
+    "datasets (>=3.0.1,<4.0.0)",
+    "torch (==2.2.2)"
+]
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry.requires-plugins]
+poethepoet = { version = "~0.35.0", extras = ["poetry_plugin"]}
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.4.2"
+black = "^25.1.0"
+flake8 = "^7.3.0"
+
+[tool.poe.tasks]
+# Simple demo
+hello = "echo 'Hello from Poe the Poet 👋'"
+
+# Common Python workflows
+lint = "flake8 ."
+format = "black ."
+test = "pytest" # pytest -q --tb=short --disable-warnings
+start = "python main.py"
