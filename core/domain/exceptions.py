@@ -1,6 +1,6 @@
-class LLMTwinException(Exception):
+class LLMGhostException(Exception):
     pass
 
 
-class ImproperlyConfigured(LLMTwinException):
+class ImproperlyConfigured(LLMGhostException):
     pass
