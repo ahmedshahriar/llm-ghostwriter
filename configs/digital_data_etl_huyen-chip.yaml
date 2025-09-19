@@ -1,0 +1,11 @@
+parameters:
+  user_full_name: Huyen Chip # [First Name(s)] [Last Name]
+  links:
+    # Blog Posts
+    - https://huyenchip.com/2025/01/07/agents.html
+    - https://huyenchip.com/2025/01/16/ai-engineering-pitfalls.html
+    - https://huyenchip.com/2024/04/17/personal-growth.html
+    - https://huyenchip.com/2024/03/14/ai-oss.html
+    - https://huyenchip.com/2023/08/16/llm-research-open-challenges.html
+    - https://huyenchip.com/2023/10/10/multimodal.html
+    - https://huyenchip.com/2024/01/16/sampling.html

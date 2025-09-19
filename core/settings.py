@@ -1,6 +1,7 @@
 from loguru import logger
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from zenml.client import Client
+from zenml.exceptions import EntityExistsError
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
@@ -27,5 +28,23 @@ class Settings(BaseSettings):
             loaded_settings = Settings()
 
         return loaded_settings
+
+    def export(self) -> None:
+        """
+        Exports the settings to the ZenML secret store.
+        """
+
+        env_vars = self.model_dump()
+        for key, value in env_vars.items():
+            env_vars[key] = str(value)
+
+        client = Client()
+
+        try:
+            client.create_secret(name="settings", values=env_vars)
+        except EntityExistsError:
+            logger.warning(
+                "Secret 'scope' already exists. Delete it manually by running 'zenml secret delete settings', before trying to recreate it."
+            )
 
 settings = Settings.load_settings()

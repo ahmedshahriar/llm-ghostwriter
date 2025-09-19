@@ -61,6 +61,14 @@ format = "black ."
 test = "pytest" # pytest -q --tb=short --disable-warnings
 start = "python main.py"
 
+# Data pipelines
+run-digital-data-etl-huyen = "poetry run python -m tools.run --run-etl --no-cache --etl-config-filename digital_data_etl_huyen-chip.yaml"
+run-digital-data-etl-jay = "poetry run python -m tools.run --run-etl --no-cache --etl-config-filename digital_data_etl_jay_alammar.yaml"
+run-digital-data-etl = [
+    "run-digital-data-etl-huyen",
+    "run-digital-data-etl-jay",
+]
+
 # Infrastructure
 
 local-zenml-server-down = "poetry run zenml logout --local"

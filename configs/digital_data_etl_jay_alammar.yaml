@@ -1,0 +1,7 @@
+parameters:
+  user_full_name: Jay Alammar # [First Name(s)] [Last Name]
+  links:
+    # blog Posts
+    - https://newsletter.languagemodels.co/p/the-illustrated-deepseek-r1
+    - https://newsletter.languagemodels.co/p/what-a-time-for-language-models
+    - https://newsletter.languagemodels.co/p/llm-university-generative-ai-ai-product
