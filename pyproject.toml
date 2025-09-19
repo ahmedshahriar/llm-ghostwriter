@@ -69,8 +69,16 @@ run-digital-data-etl = [
     "run-digital-data-etl-jay",
 ]
 
-# Infrastructure
+# Utility pipelines
+run-export-artifact-to-json-pipeline = "poetry run python -m tools.run --no-cache --run-export-artifact-to-json"
+run-export-data-warehouse-to-json = "poetry run python -m tools.data_warehouse --export-raw-data"
 
+# Infrastructure management
+## Settings
+export-settings-to-zenml = "poetry run python -m tools.run --export-settings"
+delete-settings-zenml = "poetry run zenml secret delete settings"
+
+# Local ZenML server management
 local-zenml-server-down = "poetry run zenml logout --local"
 local-infrastructure-up = [
     "local-zenml-server-down",
@@ -81,10 +89,6 @@ local-infrastructure-down = [
 ]
 set-local-stack = "poetry run zenml stack set default"
 zenml-server-disconnect = "poetry run zenml disconnect"
-
-
-## Settings
-delete-settings-zenml = "poetry run zenml secret delete settings"
 
 [tool.poe.tasks.local-zenml-server-up]
 control.expr = "sys.platform"
