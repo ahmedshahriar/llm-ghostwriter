@@ -58,3 +58,20 @@ lint = "flake8 ."
 format = "black ."
 test = "pytest" # pytest -q --tb=short --disable-warnings
 start = "python main.py"
+
+[tool.poe.tasks.local-zenml-server-up]
+control.expr = "sys.platform"
+
+# For macOS, we need to set an environment variable to avoid issues with process forking
+[[tool.poe.tasks.local-zenml-server-up.switch]]
+case = "darwin"
+env = { OBJC_DISABLE_INITIALIZE_FORK_SAFETY = "YES" }
+cmd = "poetry run zenml login --local"
+
+# For Windows, use the --blocking flag to start the dashboard in the foreground
+[[tool.poe.tasks.local-zenml-server-up.switch]]
+case = "win32"
+cmd = "poetry run zenml login --local --blocking"
+
+[[tool.poe.tasks.local-zenml-server-up.switch]]
+cmd = "poetry run zenml login --local"

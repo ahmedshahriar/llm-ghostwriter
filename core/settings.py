@@ -19,13 +19,13 @@ class Settings(BaseSettings):
             logger.info("Loading settings from the ZenML secret store.")
 
             settings_secrets = Client().get_secret("settings")
-            settings = Settings(**settings_secrets.secret_values)
+            loaded_settings = Settings(**settings_secrets.secret_values)
         except (RuntimeError, KeyError):
             logger.warning(
                 "Failed to load settings from the ZenML secret store. Defaulting to loading the settings from the '.env' file."
             )
-            settings = Settings()
+            loaded_settings = Settings()
 
-        return settings
+        return loaded_settings
 
 settings = Settings.load_settings()
