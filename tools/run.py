@@ -7,7 +7,7 @@ from loguru import logger
 
 from core.settings import settings
 
-from pipelines import (digital_data_etl,export_artifact_to_json)
+from pipelines import (digital_data_etl, export_artifact_to_json)
 
 class PipelineOptions(TypedDict, total=False):
     enable_cache: bool
@@ -63,12 +63,17 @@ def main(no_cache: bool = False,
         assert pipeline_args["config_path"].exists(), f"Config file not found: {pipeline_args['config_path']}"
         pipeline_args["run_name"] = f"digital_data_etl_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
         logger.info(f"Running {pipeline_args}...{run_args_etl}")
+
+        # it will parse the YAML config and pass the arguments to the digital_data_etl pipeline
+        # params `user_full_name` and `links`
         digital_data_etl.with_options(**pipeline_args)(**run_args_etl)
     if run_export_artifact_to_json:
         run_args_etl = {}
         pipeline_args["config_path"] = root_dir / "configs" / "export_artifact_to_json.yaml"
         assert pipeline_args["config_path"].exists(), f"Config file not found: {pipeline_args['config_path']}"
         pipeline_args["run_name"] = f"export_artifact_to_json_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
+        logger.info(f"Running {pipeline_args}...{run_args_etl}")
+
         export_artifact_to_json.with_options(**pipeline_args)(**run_args_etl)
 
 if __name__ == "__main__":
