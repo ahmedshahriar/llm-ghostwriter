@@ -46,8 +46,8 @@ def fetch_all_data(user: UserDocument) -> dict[str, list[NoSQLBaseDocument]]:
             query_name = future_to_query[future]
             try:
                 results[query_name] = future.result()
-            except Exception:
-                logger.exception(f"'{query_name}' request failed.")
+            except Exception as e:
+                logger.exception(f"[user_id={user_id}] '{query_name}' request failed: {e}")
 
                 results[query_name] = []
 
