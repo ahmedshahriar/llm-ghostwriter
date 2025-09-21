@@ -3,7 +3,7 @@ from loguru import logger
 from core.domain.base import NoSQLBaseDocument, VectorBaseDocument
 from core.domain.types import DataCategory
 
-from .chunking_data_handlers import (
+from .handlers.chunking_data_handlers import (
     ArticleChunkingHandler,
     ChunkingDataHandler,
     PostChunkingHandler,
@@ -38,7 +38,7 @@ class CleaningHandlerFactory:
 
 
 class CleaningDispatcher:
-    factory = CleaningHandlerFactory()
+    factory = CleaningHandlerFactory
 
     @classmethod
     def dispatch(cls, data_model: NoSQLBaseDocument) -> VectorBaseDocument:
@@ -46,11 +46,9 @@ class CleaningDispatcher:
         handler = cls.factory.create_handler(data_category)
         clean_model = handler.clean(data_model)
 
-        logger.info(
-            "Document cleaned successfully.",
-            data_category=data_category,
-            cleaned_content_len=len(clean_model.content),
-        )
+        logger.bind(data_category=data_category,
+                    cleaned_content_len=len(clean_model.content)
+                    ).info("Document cleaned successfully.")
 
         return clean_model
 
@@ -117,7 +115,7 @@ class EmbeddingDispatcher:
 
         data_category = data_model[0].get_category()
         assert all(
-            data_model.get_category() == data_category for data_model in data_model
+            dm.get_category() == data_category for dm in data_model
         ), "Data models must be of the same category."
         handler = cls.factory.create_handler(data_category)
 
