@@ -12,7 +12,7 @@ from .cleaning_data_handlers import (
     RepositoryCleaningHandler,
 )
 
-from .embedding_data_handlers import
+from .embedding_data_handlers import (
     EmbeddingDataHandler,
     ArticleEmbeddingHandler,
     PostEmbeddingHandler,

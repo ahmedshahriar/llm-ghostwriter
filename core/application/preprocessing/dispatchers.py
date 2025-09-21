@@ -15,7 +15,7 @@ from .handlers.cleaning_data_handlers import (
     PostCleaningHandler,
     RepositoryCleaningHandler,
 )
-from .embedding_data_handlers import (
+from .handlers.embedding_data_handlers import (
     ArticleEmbeddingHandler,
     EmbeddingDataHandler,
     PostEmbeddingHandler,
