@@ -12,5 +12,13 @@ from .cleaning_data_handlers import (
     RepositoryCleaningHandler,
 )
 
+from .embedding_data_handlers import
+    EmbeddingDataHandler,
+    ArticleEmbeddingHandler,
+    PostEmbeddingHandler,
+    QueryEmbeddingHandler,
+    RepositoryEmbeddingHandler
+)
+
 __all__ = ["ChunkingDataHandler", "ArticleChunkingHandler", "PostChunkingHandler", "RepositoryChunkingHandler",
            "CleaningDataHandler", "ArticleCleaningHandler", "PostCleaningHandler", "RepositoryCleaningHandler"]
