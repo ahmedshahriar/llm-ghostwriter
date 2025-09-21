@@ -18,17 +18,22 @@ class EmbeddedChunk(VectorBaseDocument, ABC):
 
     @classmethod
     def to_context(cls, chunks: list["EmbeddedChunk"]) -> str:
-        context = ""
-        for i, chunk in enumerate(chunks):
-            context += f"""
-            Chunk {i + 1}:
-            Type: {chunk.__class__.__name__}
-            Platform: {chunk.platform}
-            Author: {chunk.author_full_name}
-            Content: {chunk.content}\n
-            """
-
-        return context
+        blocks = []
+        for i, chunk in enumerate(chunks, start=1):
+            blocks.append(
+                "Chunk {i}:\n"
+                "Type: {type_}\n"
+                "Platform: {platform}\n"
+                "Author: {author}\n"
+                "Content: {content}\n".format(
+                    i=i,
+                    type_=chunk.__class__.__name__,
+                    platform=chunk.platform,
+                    author=chunk.author_full_name,
+                    content=chunk.content,
+                )
+            )
+        return "\n".join(blocks)
 
 
 class EmbeddedPostChunk(EmbeddedChunk):
