@@ -1,3 +1,4 @@
+import torch
 from loguru import logger
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from zenml.client import Client
@@ -20,7 +21,7 @@ class Settings(BaseSettings):
     # RAG
     TEXT_EMBEDDING_MODEL_ID: str = "sentence-transformers/all-MiniLM-L6-v2"
     RERANKING_CROSS_ENCODER_MODEL_ID: str = "cross-encoder/ms-marco-MiniLM-L-4-v2"
-    RAG_MODEL_DEVICE: str = "cpu" # mps
+    RAG_MODEL_DEVICE: str = "mps" if torch.backends.mps.is_available() else "cpu"
 
     @classmethod
     def load_settings(cls) -> "Settings":
