@@ -18,9 +18,8 @@ def load_to_vector_db(
         for documents_batch in utils.misc.batch(documents, size=4):
             try:
                 document_class.bulk_insert(documents_batch)
-            except Exception:
-                logger.error(f"Failed to insert documents into {document_class.get_collection_name()}")
-
+            except Exception as e:
+                logger.exception(f"Error inserting documents into {document_class.get_collection_name()}: {e}")
                 return False
 
     return True
