@@ -9,7 +9,7 @@ from .handlers.chunking_data_handlers import (
     PostChunkingHandler,
     RepositoryChunkingHandler,
 )
-from .cleaning_data_handlers import (
+from .handlers.cleaning_data_handlers import (
     ArticleCleaningHandler,
     CleaningDataHandler,
     PostCleaningHandler,

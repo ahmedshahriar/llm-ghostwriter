@@ -11,7 +11,7 @@ from core.domain.cleaned_documents import (
     CleanedRepositoryDocument,
 )
 
-from core.application.preprocessing.operations import chunk_article, chunk_text
+from ..operations import chunk_article, chunk_text
 
 CleanedDocumentT = TypeVar("CleanedDocumentT", bound=CleanedDocument)
 ChunkT = TypeVar("ChunkT", bound=Chunk)
