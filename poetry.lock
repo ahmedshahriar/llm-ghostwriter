@@ -2632,14 +2632,14 @@ files = [
 
 [[package]]
 name = "openai"
-version = "1.107.2"
+version = "1.108.2"
 description = "The official Python library for the openai API"
 optional = false
 python-versions = ">=3.8"
 groups = ["main"]
 files = [
-    {file = "openai-1.107.2-py3-none-any.whl", hash = "sha256:d159d4f3ee3d9c717b248c5d69fe93d7773a80563c8b1ca8e9cad789d3cf0260"},
-    {file = "openai-1.107.2.tar.gz", hash = "sha256:a11fe8d4318e98e94309308dd3a25108dec4dfc1b606f9b1c5706e8d88bdd3cb"},
+    {file = "openai-1.108.2-py3-none-any.whl", hash = "sha256:4c7caa23845a49aebd8f65e01b35739b5b2df5e621d4666cbe55f0973fae81b7"},
+    {file = "openai-1.108.2.tar.gz", hash = "sha256:e6ce793e0ef8a52d343850a5411edbd5b21214f64a8d29cdca0fcb929e8e3155"},
 ]
 
 [package.dependencies]
@@ -5910,4 +5910,4 @@ vertex = ["google-cloud-aiplatform (>=1.34.0)", "kfp (>=2.6.0)"]
 [metadata]
 lock-version = "2.1"
 python-versions = "~3.11"
-content-hash = "ca9fccbc3a5b209e9b46c75b80ba3e37faefbfb185585352b220ceda1652412c"
+content-hash = "4d87f8d0231bbb57810f4a416ff083fd8fdf9932cd36bc7bab3a4530459811e1"

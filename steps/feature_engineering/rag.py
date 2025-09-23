@@ -14,8 +14,11 @@ def chunk_and_embed(
     metadata = {"chunking": {}, "embedding": {}, "num_documents": len(cleaned_documents)}
 
     embedded_chunks = []
+    total_raw_chunks = 0
     for document in cleaned_documents:
         chunks = ChunkingDispatcher.dispatch(document)
+        # increment raw chunk count
+        total_raw_chunks += len(chunks)
         metadata["chunking"] = _add_chunks_metadata(chunks, metadata["chunking"])
 
         for batched_chunks in utils.misc.batch(chunks, 10):
@@ -23,7 +26,7 @@ def chunk_and_embed(
             embedded_chunks.extend(batched_embedded_chunks)
 
     metadata["embedding"] = _add_embeddings_metadata(embedded_chunks, metadata["embedding"])
-    metadata["num_chunks"] = len(embedded_chunks)
+    metadata["num_chunks"] = total_raw_chunks
     metadata["num_embedded_chunks"] = len(embedded_chunks)
 
     step_context = get_step_context()

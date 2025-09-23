@@ -12,3 +12,5 @@ def feature_engineering(author_full_names: list[str], wait_for: str | list[str] 
 
     embedded_documents = fe_steps.chunk_and_embed(cleaned_documents)
     last_step_2 = fe_steps.load_to_vector_db(embedded_documents)
+
+    return [last_step_1.invocation_id, last_step_2.invocation_id]
