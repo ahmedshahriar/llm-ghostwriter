@@ -7,7 +7,9 @@ from loguru import logger
 
 from core.settings import settings
 
-from pipelines import (digital_data_etl, export_artifact_to_json)
+from pipelines import (digital_data_etl,
+                       feature_engineering,
+                       export_artifact_to_json)
 
 class PipelineOptions(TypedDict, total=False):
     enable_cache: bool
@@ -27,26 +29,34 @@ class PipelineOptions(TypedDict, total=False):
     help="Filename of the ETL config file.",
 )
 @click.option(
+    "--run-etl",
+    is_flag=True,
+    default=False,
+    help="Whether to run the ETL pipeline.",
+)
+@click.option(
     "--run-export-artifact-to-json",
     is_flag=True,
     default=False,
     help="Whether to run the Artifact -> JSON pipeline",
 )
 @click.option(
-    "--run-etl",
+    "--run-feature-engineering",
     is_flag=True,
     default=False,
-    help="Whether to run the ETL pipeline.",
+    help="Whether to run the FE pipeline.",
 )
 def main(no_cache: bool = False,
          etl_config_filename: str = "digital_data_etl_jay_alammar.yaml",
          run_etl: bool = False,
          run_export_artifact_to_json: bool = False,
+         run_feature_engineering: bool = False,
          export_settings: bool = False, # turn to True to export settings
          ) -> None:
     assert (
             run_etl
             or run_export_artifact_to_json
+            or run_feature_engineering
             or export_settings
     ), "Please specify an action to run."
 
@@ -73,8 +83,12 @@ def main(no_cache: bool = False,
         assert pipeline_args["config_path"].exists(), f"Config file not found: {pipeline_args['config_path']}"
         pipeline_args["run_name"] = f"export_artifact_to_json_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
         logger.info(f"Running {pipeline_args}...{run_args_etl}")
-
         export_artifact_to_json.with_options(**pipeline_args)(**run_args_etl)
+    if run_feature_engineering:
+        run_args_fe = {}
+        pipeline_args["config_path"] = root_dir / "configs" / "feature_engineering.yaml"
+        pipeline_args["run_name"] = f"feature_engineering_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
+        feature_engineering.with_options(**pipeline_args)(**run_args_fe)
 
 if __name__ == "__main__":
         main()
