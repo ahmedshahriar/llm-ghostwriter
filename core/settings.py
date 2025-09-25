@@ -6,6 +6,12 @@ from zenml.exceptions import EntityExistsError
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    # OpenAI
+    OPENAI_API_KEY: str | None = None
+    OPENAI_MODEL_ID: str = "gpt-3.5-turbo"
+
+    # huggingface
+    HUGGINGFACE_ACCESS_TOKEN: str | None = None
 
     # MongoDB database
     DATABASE_HOST: str | None = None # mongodb://localhost:27017/
@@ -22,6 +28,17 @@ class Settings(BaseSettings):
     TEXT_EMBEDDING_MODEL_ID: str = "sentence-transformers/all-MiniLM-L6-v2"
     RERANKING_CROSS_ENCODER_MODEL_ID: str = "cross-encoder/ms-marco-MiniLM-L-4-v2"
     RAG_MODEL_DEVICE: str = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+
+    @property
+    def OPENAI_MAX_TOKEN_WINDOW(self) -> int:
+        official_max_token_window = {
+            "gpt-4o-mini": 128000,
+            "gpt-5-nano": 128000,
+        }.get(self.OPENAI_MODEL_ID, 128000)
+
+        max_token_window = int(official_max_token_window * 0.90) # Use 90% of the official max token window to be safe
+
+        return max_token_window
 
     @classmethod
     def load_settings(cls) -> "Settings":

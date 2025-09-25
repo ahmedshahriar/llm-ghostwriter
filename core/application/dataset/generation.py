@@ -68,15 +68,15 @@ class DatasetGenerator(ABC):
 
         prompt_template = PromptTemplate.from_template(
             template=cls.prompt_template_str,
-            template_format="jinja2",
+            template_format="jinja2", # Use jinja2 to support {{ and }} in the template
         )
         input_variables = {
             "extract": document.content,
         }
         prompt = prompt_template.format(**input_variables)
         prompt_tokens = cls.tokenizer.encode(prompt)
-        if len(prompt_tokens) > settings.OPENAI_MAX_TOKEN_WINDOW:
-            prompt_tokens = prompt_tokens[: settings.OPENAI_MAX_TOKEN_WINDOW]
+        if len(prompt_tokens) > settings.OPENAI_MAX_TOKEN_WINDOW: # Truncate if too long
+            prompt_tokens = prompt_tokens[: settings.OPENAI_MAX_TOKEN_WINDOW] # Keep within the token limit
             prompt = cls.tokenizer.decode(prompt_tokens)
 
         prompt = GenerateDatasetSamplesPrompt(
@@ -117,7 +117,7 @@ class DatasetGenerator(ABC):
             llm = ChatOpenAI(
                 model=settings.OPENAI_MODEL_ID,
                 api_key=settings.OPENAI_API_KEY,
-                max_tokens=2000 if cls.dataset_type == DatasetType.PREFERENCE else 1200,
+                max_completion_tokens=2000 if cls.dataset_type == DatasetType.PREFERENCE else 1200,
                 temperature=0.7,
             )
         parser = ListPydanticOutputParser(pydantic_object=cls._get_dataset_sample_type())

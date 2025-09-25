@@ -18,13 +18,8 @@ dependencies = [
     "jmespath (>=1.0.1,<2.0.0)",
     "chromedriver-autoinstaller (>=0.6.4,<0.7.0)",
     "qdrant-client (>=1.8.0,<2.0.0)",
-    "langchain (>=0.2.11,<0.3.0)",
-    "sentence-transformers (>=3.0.0,<4.0.0)",
-    "langchain-openai (>=0.1.3,<0.2.0)",
     "jinja2 (>=3.1.4,<4.0.0)",
-    "tiktoken (>=0.7.0,<0.8.0)",
     "fake-useragent (>=1.5.1,<2.0.0)",
-    "langchain-community (>=0.2.11,<0.3.0)",
     "fastapi (>=0.100,<=0.110)",
     "uvicorn (>=0.30.6,<0.31.0)",
     "opik (>=0.2.2,<0.3.0)",
@@ -32,10 +27,13 @@ dependencies = [
     "click (>=8.0.1,<9.0.0)",
     "rich (>=13.7.1,<14.0.0)",
     "numpy (>=1.26.4,<2.0.0)",
-    "datasets (>=3.0.1,<4.0.0)",
-    "torch (==2.2.2)",
-    "openai (>=1.108.2,<2.0.0)",
-    "ollama (==0.3.*)"
+    "ollama (==0.3.*)",
+    "tiktoken (>=0.11.0,<0.12.0)",
+    "openai (>=1.109.1,<2.0.0)",
+    "langchain (>=0.3.27,<0.4.0)",
+    "torch (>=2.8.0,<3.0.0)",
+    "sentence-transformers (>=5.1.1,<6.0.0)",
+    "datasets (>=4.1.1,<5.0.0)"
 ]
 
 
@@ -73,6 +71,9 @@ run-digital-data-etl = [
 
 # feature engineering pipelines
 run-feature-engineering-pipeline = "poetry run python -m tools.run --no-cache --run-feature-engineering"
+
+# generate instruct datasets pipeline
+run-generate-instruct-datasets-pipeline = "poetry run python -m tools.run --no-cache --run-generate-instruct-datasets"
 
 # Utility pipelines
 run-export-artifact-to-json-pipeline = "poetry run python -m tools.run --no-cache --run-export-artifact-to-json"
