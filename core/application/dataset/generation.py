@@ -165,3 +165,48 @@ class DatasetGenerator(ABC):
         cls, datasets: dict[DataCategory, domain.dataset.InstructDataset], test_size: float
     ) -> TrainTestSplit:
         pass
+
+
+class InstructionDatasetGenerator(DatasetGenerator):
+    dataset_type = DatasetType.INSTRUCTION
+
+    prompt_template_str = """Based on the following extract, generate five instruction-answer pairs. Each instruction \
+must ask to write about a specific topic contained in the context. Each answer \
+must provide a relevant paragraph based on the information found in the \
+context. Only use concepts from the context to generate the instructions. \
+Instructions must never explicitly mention a context, a system, a course, or an extract. \
+Instructions must be self-contained and general. \
+Answers must imitate the writing style of the context. \
+
+Example instruction: Explain the concept of an LLM Twin. \
+Example answer: An LLM Twin is essentially an AI character that mimics your writing style, personality, and voice. \
+It's designed to write just like you by incorporating these elements into a language model. \
+The idea is to create a digital replica of your writing habits using advanced AI techniques. \
+
+Structure the answer in JSON format, ready to be loaded in Python by json.loads(), as a list of objects.
+Do not add any extra characters and provide your response in JSON format with the following structure:
+[
+    {"instruction": "...", "answer": "..."},
+    ...
+]
+
+Extract:
+{{extract}}
+"""
+
+    @classmethod
+    def post_process_datasets(
+            cls, datasets: dict[DataCategory, domain.dataset.InstructDataset], test_size: float
+    ) -> TrainTestSplit:
+        train_test_split = generation_utils.create_instruct_train_test_split(
+            datasets, test_size=test_size, random_state=42
+        )
+
+        return train_test_split
+
+
+def get_dataset_generator(dataset_type: DatasetType) -> type[DatasetGenerator]:
+    if dataset_type == DatasetType.INSTRUCTION:
+        return InstructionDatasetGenerator
+    else:
+        raise ValueError(f"Invalid dataset type: {dataset_type}")
