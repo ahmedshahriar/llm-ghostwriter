@@ -1,7 +1,7 @@
 from zenml import pipeline
 
 from core.domain.dataset import DatasetType
-from steps import generate_datasets as cd_steps
+from steps import generate_datasets as gd_steps
 
 
 @pipeline
@@ -13,9 +13,12 @@ def generate_datasets(
     mock: bool = False,
     wait_for: str | list[str] | None = None,
 ) -> None:
-    cleaned_documents = cd_steps.query_feature_store(after=wait_for)
-    prompts = cd_steps.create_prompts(documents=cleaned_documents, dataset_type=dataset_type)
+    cleaned_documents = gd_steps.query_feature_store(after=wait_for)
+    prompts = gd_steps.create_prompts(documents=cleaned_documents, dataset_type=dataset_type)
     if dataset_type == DatasetType.INSTRUCTION:
-        dataset = cd_steps.generate_instruction_dataset(prompts=prompts, test_split_size=test_split_size, mock=mock)
+        dataset = gd_steps.generate_instruction_dataset(prompts=prompts, test_split_size=test_split_size, mock=mock)
     else:
         raise ValueError(f"Invalid dataset type: {dataset_type}")
+
+    if push_to_huggingface:
+        gd_steps.push_to_huggingface(dataset=dataset, dataset_id=dataset_id)
