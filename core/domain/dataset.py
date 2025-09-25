@@ -12,7 +12,7 @@ from core.domain.base import VectorBaseDocument
 from core.domain.types import DataCategory
 
 class DatasetType(str, Enum):
-    INSTRUCTIONS = "instructions"
+    INSTRUCTION = "instruction"
     PREFERENCE = "preference"
 
 #
@@ -109,7 +109,7 @@ class PreferenceTrainTestSplit(TrainTestSplit):
         category = DataCategory.PREFERENCE_DATASET
 
 def build_dataset(dataset_type, *args, **kwargs):
-    if dataset_type == DatasetType.INSTRUCTIONS:
+    if dataset_type == DatasetType.INSTRUCTION:
         return InstructDataset(*args, **kwargs)
     elif dataset_type == DatasetType.PREFERENCE:
         return PreferenceDataset(*args, **kwargs)

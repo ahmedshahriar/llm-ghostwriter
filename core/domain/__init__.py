@@ -1,4 +1,4 @@
-from . import base, chunks, cleaned_documents, documents, embedded_chunks, exceptions, types
+from . import base, chunks, cleaned_documents, documents, embedded_chunks, exceptions, types, dataset
 
 __all__ = [
     "base",
@@ -8,4 +8,5 @@ __all__ = [
     "embedded_chunks",
     "exceptions",
     "types",
+    "dataset",
 ]
