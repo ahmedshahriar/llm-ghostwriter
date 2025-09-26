@@ -8,10 +8,14 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
     # OpenAI
     OPENAI_API_KEY: str | None = None
-    OPENAI_MODEL_ID: str = "gpt-3.5-turbo"
+    OPENAI_MODEL_ID: str | None = None
 
     # huggingface
     HUGGINGFACE_ACCESS_TOKEN: str | None = None
+
+    # Comet ML (during training)
+    COMET_API_KEY: str | None = None
+    COMET_PROJECT: str | None = None
 
     # MongoDB database
     DATABASE_HOST: str | None = None # mongodb://localhost:27017/
@@ -32,9 +36,9 @@ class Settings(BaseSettings):
     @property
     def OPENAI_MAX_TOKEN_WINDOW(self) -> int:
         official_max_token_window = {
-            "gpt-4o-mini": 128000,
-            "gpt-5-nano": 128000,
-        }.get(self.OPENAI_MODEL_ID, 128000)
+            "gpt-4o-mini": 128_000,
+            "gpt-4.1-nano": 1_047_576,
+        }.get(self.OPENAI_MODEL_ID, 128_000)
 
         max_token_window = int(official_max_token_window * 0.90) # Use 90% of the official max token window to be safe
 
