@@ -12,12 +12,12 @@ from core import domain
 from core.application import utils
 from core.domain.cleaned_documents import CleanedDocument
 from core.domain.dataset import DatasetType, TrainTestSplit
-from core.domain.prompt import Prompt, GenerateDatasetSamplesPrompt
+from core.domain.prompt import GenerateDatasetSamplesPrompt, Prompt
 from core.domain.types import DataCategory
 from core.settings import settings
 
-from . import utils as generation_utils
 from . import constants
+from . import utils as generation_utils
 from .output_parsers import ListPydanticOutputParser
 
 
@@ -26,8 +26,8 @@ class DatasetGenerator(ABC):
     dataset_type: DatasetType | None = None
 
     system_prompt_template = """You are a helpful assistant who generates {dataset_format} based on the given context. \
-    Provide your response in JSON format.
-    """
+Provide your response in JSON format.
+"""
     prompt_template_str: str | None = None
 
     @classmethod
@@ -75,8 +75,8 @@ class DatasetGenerator(ABC):
         }
         prompt = prompt_template.format(**input_variables)
         prompt_tokens = cls.tokenizer.encode(prompt)
-        if len(prompt_tokens) > settings.OPENAI_MAX_TOKEN_WINDOW: # Truncate if too long
-            prompt_tokens = prompt_tokens[: settings.OPENAI_MAX_TOKEN_WINDOW] # Keep within the token limit
+        if len(prompt_tokens) > settings.OPENAI_MAX_TOKEN_WINDOW:
+            prompt_tokens = prompt_tokens[: settings.OPENAI_MAX_TOKEN_WINDOW]
             prompt = cls.tokenizer.decode(prompt_tokens)
 
         prompt = GenerateDatasetSamplesPrompt(
@@ -92,15 +92,15 @@ class DatasetGenerator(ABC):
 
     @classmethod
     def generate(
-        cls,
-        prompts: dict[DataCategory, list[GenerateDatasetSamplesPrompt]],
-        test_size: float = 0.2,
-        mock: bool = False,
+            cls,
+            prompts: dict[DataCategory, list[GenerateDatasetSamplesPrompt]],
+            test_size: float = 0.2,
+            mock: bool = False,
     ) -> TrainTestSplit:
         assert cls.dataset_type is not None, "Dataset type must be set before calling generate()"
 
         def _to_langchain(
-            prompt: GenerateDatasetSamplesPrompt,
+                prompt: GenerateDatasetSamplesPrompt,
         ) -> list[BaseMessage]:
             messages = [
                 SystemMessage(content=cls.get_system_prompt().content),
@@ -117,7 +117,8 @@ class DatasetGenerator(ABC):
             llm = ChatOpenAI(
                 model=settings.OPENAI_MODEL_ID,
                 api_key=settings.OPENAI_API_KEY,
-                max_completion_tokens=2000 if cls.dataset_type == DatasetType.PREFERENCE else 1200,
+                # experiment with max tokens for preference datasets
+                max_completion_tokens=2200 if cls.dataset_type == DatasetType.PREFERENCE else 1200,
                 temperature=0.7,
             )
         # todo: add support for reasoning model (e.g., gpt-5-nano)
@@ -128,6 +129,8 @@ class DatasetGenerator(ABC):
         datasets = {}
         for category, category_prompts in prompts.items():
             langchain_category_prompts = [_to_langchain(prompt) for prompt in category_prompts]
+            # For testing, limit to 1 prompt per category
+            # langchain_category_prompts = langchain_category_prompts[:1]
             batches = utils.misc.batch(langchain_category_prompts, size=24)
 
             flattened_instruct_dataset_samples = []
@@ -137,6 +140,8 @@ class DatasetGenerator(ABC):
 
                     for instruct_dataset_sample_batch in batched_dataset_samples:
                         flattened_instruct_dataset_samples.extend(instruct_dataset_sample_batch)
+                    ok = len(flattened_instruct_dataset_samples)
+                    logger.info(f"Parsed {ok} samples so far for category '{category}'.")
                 except OutputParserException:
                     logger.exception(f"Failed to parse the output JSON for a batch for category {category}")
 
@@ -152,7 +157,7 @@ class DatasetGenerator(ABC):
 
     @classmethod
     def _get_dataset_sample_type(
-        cls,
+            cls,
     ) -> type[domain.dataset.InstructDatasetSample] | type[domain.dataset.PreferenceDatasetSample]:
         return (
             domain.dataset.InstructDatasetSample
@@ -163,7 +168,7 @@ class DatasetGenerator(ABC):
     @classmethod
     @abstractmethod
     def post_process_datasets(
-        cls, datasets: dict[DataCategory, domain.dataset.InstructDataset], test_size: float
+            cls, datasets: dict[DataCategory, domain.dataset.InstructDataset], test_size: float
     ) -> TrainTestSplit:
         pass
 
@@ -194,6 +199,17 @@ Do not add any extra characters and provide your response in JSON format with th
 Extract:
 {{extract}}
 """
+
+    @classmethod
+    def post_process_datasets(
+            cls, datasets: dict[DataCategory, domain.dataset.InstructDataset], test_size: float
+    ) -> TrainTestSplit:
+        train_test_split = generation_utils.create_instruct_train_test_split(
+            datasets, test_size=test_size, random_state=42
+        )
+
+        return train_test_split
+
 
 class PreferenceDatasetGenerator(DatasetGenerator):
     dataset_type = DatasetType.PREFERENCE
@@ -227,9 +243,17 @@ Extract:
 
     @classmethod
     def post_process_datasets(
-            cls, datasets: dict[DataCategory, domain.dataset.InstructDataset], test_size: float
+            cls, datasets: dict[DataCategory, domain.dataset.PreferenceDataset], test_size: float
     ) -> TrainTestSplit:
-        train_test_split = generation_utils.create_instruct_train_test_split(
+        datasets = generation_utils.filter_short_answers(datasets)
+        datasets = generation_utils.filter_answer_format(datasets)
+
+        remaining_samples = sum([dataset.num_samples for dataset in datasets.values()])
+        logger.info(
+            f"Filtered out short answers and answers with incorrect format. Remaining samples: {remaining_samples}"
+        )
+
+        train_test_split = generation_utils.create_preference_train_test_split(
             datasets, test_size=test_size, random_state=42
         )
 

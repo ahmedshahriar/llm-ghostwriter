@@ -52,12 +52,19 @@ class PipelineOptions(TypedDict, total=False):
     default=False,
     help="Whether to run the instruct dataset generation pipeline.",
 )
+@click.option(
+    "--run-generate-preference-datasets",
+    is_flag=True,
+    default=False,
+    help="Whether to run the preference dataset generation pipeline.",
+)
 def main(no_cache: bool = False,
          etl_config_filename: str = "digital_data_etl_jay_alammar.yaml",
          run_etl: bool = False,
          run_export_artifact_to_json: bool = False,
          run_feature_engineering: bool = False,
          run_generate_instruct_datasets: bool = False,
+         run_generate_preference_datasets: bool = False,
          export_settings: bool = False, # turn to True to export settings
          ) -> None:
     assert (
@@ -65,6 +72,7 @@ def main(no_cache: bool = False,
             or run_export_artifact_to_json
             or run_feature_engineering
             or run_generate_instruct_datasets
+            or run_generate_preference_datasets
             or export_settings
     ), "Please specify an action to run."
 
@@ -96,12 +104,23 @@ def main(no_cache: bool = False,
         run_args_fe = {}
         pipeline_args["config_path"] = root_dir / "configs" / "feature_engineering.yaml"
         pipeline_args["run_name"] = f"feature_engineering_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
+        logger.info(f"Running {pipeline_args}...{run_args_fe}")
         feature_engineering.with_options(**pipeline_args)(**run_args_fe)
     if run_generate_instruct_datasets:
-        run_args_cd = {}
+        run_args_gd = {}
         pipeline_args["config_path"] = root_dir / "configs" / "generate_instruct_datasets.yaml"
         pipeline_args["run_name"] = f"generate_instruct_datasets_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
-        generate_datasets.with_options(**pipeline_args)(**run_args_cd)
+        logger.info(f"Running {pipeline_args}...{run_args_gd}")
+        generate_datasets.with_options(**pipeline_args)(**run_args_gd)
+    if run_generate_preference_datasets:
+        run_args_gd = {}
+        pipeline_args["config_path"] = root_dir / "configs" / "generate_preference_datasets.yaml"
+        pipeline_args["run_name"] = f"generate_preference_datasets_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
+        logger.info(f"Running {pipeline_args}...{run_args_gd}")
+        # enable langchain debug
+        # from langchain_core.globals import set_debug
+        # set_debug(True)
+        generate_datasets.with_options(**pipeline_args)(**run_args_gd)
 
 if __name__ == "__main__":
         main()

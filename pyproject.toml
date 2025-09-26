@@ -74,6 +74,8 @@ run-feature-engineering-pipeline = "poetry run python -m tools.run --no-cache --
 
 # generate instruct datasets pipeline
 run-generate-instruct-datasets-pipeline = "poetry run python -m tools.run --no-cache --run-generate-instruct-datasets"
+# generate preference datasets pipeline
+run-generate-preference-datasets-pipeline = "poetry run python -m tools.run --no-cache --run-generate-preference-datasets"
 
 # Utility pipelines
 run-export-artifact-to-json-pipeline = "poetry run python -m tools.run --no-cache --run-export-artifact-to-json"

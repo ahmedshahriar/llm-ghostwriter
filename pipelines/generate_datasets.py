@@ -17,6 +17,8 @@ def generate_datasets(
     prompts = gd_steps.create_prompts(documents=cleaned_documents, dataset_type=dataset_type)
     if dataset_type == DatasetType.INSTRUCTION:
         dataset = gd_steps.generate_instruction_dataset(prompts=prompts, test_split_size=test_split_size, mock=mock)
+    elif dataset_type == DatasetType.PREFERENCE:
+        dataset = gd_steps.generate_preference_dataset(prompts=prompts, test_split_size=test_split_size, mock=mock)
     else:
         raise ValueError(f"Invalid dataset type: {dataset_type}")
 
