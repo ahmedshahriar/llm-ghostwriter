@@ -15,8 +15,12 @@ class Query(VectorBaseDocument):
 
     @classmethod
     def from_str(cls, query: str) -> "Query":
+        # stripping any leading or trailing whitespace
+        # and newline characters
         return Query(content=query.strip("\n "))
 
+    # create a new Query instance with updated content while retaining the original
+    # query’s id, author_id, author_full_name, and metadata:
     def replace_content(self, new_content: str) -> "Query":
         return Query(
             id=self.id,
