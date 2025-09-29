@@ -1,2 +1,46 @@
+from typing import Any
 
+import opik
+from langchain_openai import ChatOpenAI
+from langchain_ollama import ChatOllama
+from loguru import logger
+
+from core.domain.queries import Query
+from core.settings import settings
+
+from .base import RAGStep
 from .prompt_templates import QueryExpansionTemplate
+
+class QueryExpansion(RAGStep):
+    @opik.track(name="QueryExpansion.generate")
+    def generate(self, query: Query, expand_to_n: int) -> list[Query]:
+        assert expand_to_n > 0, f"'expand_to_n' should be greater than 0. Got {expand_to_n}."
+
+        if self._mock:
+            return [query for _ in range(expand_to_n)]
+
+        query_expansion_template = QueryExpansionTemplate()
+        prompt = query_expansion_template.create_template(expand_to_n-1) # excluding the original prompt
+        # todo: handle token limit exceeded error
+        # todo: localize the model initialization
+        model = ChatOllama(model=settings.OLLAMA_MODEL_ID, temperature=0)
+        # model = ChatOpenAI(model=settings.OPENAI_MODEL_ID,
+        #                    api_key=settings.OPENAI_API_KEY,
+        #                    temperature=0 # for deterministic output
+        #                    )
+
+        chain = prompt | model
+
+        response = chain.invoke({"question": query})
+        result = response.content
+
+        queries_content = result.strip().split(query_expansion_template.separator)
+
+        queries = [query]
+        queries += [
+            query.replace_content(stripped_content)
+            for content in queries_content
+            if (stripped_content := content.strip())
+        ]
+
+        return queries

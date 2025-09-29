@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str | None = None
     OPENAI_MODEL_ID: str | None = None
 
+    # ollama
+    OLLAMA_MODEL_ID: str | None = None
+
     # huggingface
     HUGGINGFACE_ACCESS_TOKEN: str | None = None
 
