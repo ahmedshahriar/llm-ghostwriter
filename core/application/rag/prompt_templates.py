@@ -8,7 +8,7 @@ class QueryExpansionTemplate(PromptTemplateFactory):
     different versions of the given user question to retrieve relevant documents from a vector
     database. By generating multiple perspectives on the user question, your goal is to help
     the user overcome some of the limitations of the distance-based similarity search.
-    Provide these alternative questions seperated by '{separator}'.
+    Only Provide these alternative questions seperated by '{separator}' nothing else.
     Original question: {question}"""
 
     @property
@@ -44,9 +44,9 @@ class SelfQueryTemplate(PromptTemplateFactory):
     none
 
     QUESTION 3:
-    My user id is 55567454 and I want to write a post about...
+    My user id is 1345256 and I want to write a post about...
     RESPONSE 3:
-    55567454
+    1345256
 
     User question: {question}"""
 

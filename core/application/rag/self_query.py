@@ -18,14 +18,14 @@ class SelfQuery(RAGStep):
             return query
 
         prompt = SelfQueryTemplate().create_template()
-        model = ChatOllama(model=settings.OLLAMA_MODEL_ID,
-                           temperature=0)
+        model = ChatOllama(model=settings.OLLAMA_MODEL_ID, temperature=0)
         # model = ChatOpenAI(model=settings.OPENAI_MODEL_ID,
         #                    api_key=settings.OPENAI_API_KEY,
         #                    temperature=0)
         chain = prompt | model
-        response = chain.invoke({"question": query})
+        response = chain.invoke({"question": query.content})
         user_full_name = response.content.strip("\n ")
+        logger.info(f"Extracted user_full_name: {user_full_name}")
 
         if user_full_name == "none":
             return query
@@ -39,7 +39,7 @@ class SelfQuery(RAGStep):
 
 # python -m core.application.rag.self_query
 if __name__ == "__main__":
-    query = Query.from_str("I am Ahmed. Write an article about the best types of advanced RAG methods.")
+    query = Query.from_str("I am Huyen Chip. Write an article about the best types of advanced RAG methods.")
     self_query = SelfQuery()
     query = self_query.generate(query)
     logger.info(f"Extracted author_id: {query.author_id}")
