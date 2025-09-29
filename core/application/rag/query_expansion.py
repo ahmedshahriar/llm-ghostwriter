@@ -44,3 +44,12 @@ class QueryExpansion(RAGStep):
         ]
 
         return queries
+
+
+# python -m core.application.rag.query_expansion
+if __name__ == "__main__":
+    query = Query.from_str("Write an article about the best types of advanced RAG methods.")
+    query_expander = QueryExpansion()
+    expanded_queries = query_expander.generate(query, expand_to_n=3)
+    for expanded_query in expanded_queries:
+        logger.info(expanded_query.content)
