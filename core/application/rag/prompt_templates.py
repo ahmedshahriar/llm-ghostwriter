@@ -24,3 +24,31 @@ class QueryExpansionTemplate(PromptTemplateFactory):
                 "expand_to_n": expand_to_n,
             },
         )
+
+
+class SelfQueryTemplate(PromptTemplateFactory):
+    prompt: str = """You are an AI language model assistant. Your task is to extract information from a user question.
+    The required information that needs to be extracted is the user name or user id. 
+    Your response should consists of only the extracted user name (e.g., John Doe) or id (e.g. 1345256), nothing else.
+    If the user question does not contain any user name or id, you should return the following token: none.
+
+    For example:
+    QUESTION 1:
+    My name is Ahmed Shahriar and I want a post about...
+    RESPONSE 1:
+    Ahmed Shahriar
+
+    QUESTION 2:
+    I want to write a post about...
+    RESPONSE 2:
+    none
+
+    QUESTION 3:
+    My user id is 55567454 and I want to write a post about...
+    RESPONSE 3:
+    55567454
+
+    User question: {question}"""
+
+    def create_template(self) -> PromptTemplate:
+        return PromptTemplate(template=self.prompt, input_variables=["question"])
