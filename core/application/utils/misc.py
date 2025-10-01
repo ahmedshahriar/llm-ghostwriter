@@ -16,6 +16,6 @@ def batch(list_: list, size: int) -> Generator[list, None, None]:
 
 
 def compute_num_tokens(text: str) -> int:
-    tokenizer = AutoTokenizer.from_pretrained(settings.HF_MODEL_ID)
+    tokenizer = AutoTokenizer.from_pretrained(settings.HUGGINGFACE_INFERENCE_MODEL_ID)
 
     return len(tokenizer.encode(text, add_special_tokens=False))

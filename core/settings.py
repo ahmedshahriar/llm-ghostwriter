@@ -18,7 +18,8 @@ class Settings(BaseSettings):
     TOP_P_INFERENCE: float = 0.93
     MAX_NEW_TOKENS_INFERENCE: int = 150
 
-    #
+    # huggingface model
+    HUGGINGFACE_INFERENCE_MODEL_ID: str | None = None
 
     # huggingface token
     HUGGINGFACE_ACCESS_TOKEN: str | None = None

@@ -20,7 +20,7 @@ Cover: overview, install, minimal code sample, serverless vs endpoint, streaming
 """
     logger.info(f"Running inference for text: '{text}'")
     llm = LLMInferenceTransformersLocal(
-        model_id="ahmedshahriar/GhostWriterLlama-3.2-1B-DPO",
+        model_id=settings.HUGGINGFACE_INFERENCE_MODEL_ID,
     )
     answer = InferenceExecutor(llm, text).execute()
 

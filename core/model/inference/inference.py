@@ -29,7 +29,7 @@ class _StopOnSequences(torch.nn.Module if torch is not None else object):
 class LLMInferenceTransformersLocal(Inference):
     """
     Local Hugging Face Transformers inference (Apple Silicon/MPS-friendly).
-    API compatible with your executor: set_payload(...); inference() -> [{"generated_text": "..."}]
+    API compatible with the InferenceExecutor class: set_payload(...); inference() -> [{"generated_text": "..."}]
     """
 
     # per-process shared cache (avoids reloading)
