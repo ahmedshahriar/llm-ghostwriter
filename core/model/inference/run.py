@@ -16,6 +16,15 @@ class InferenceExecutor:
         self.query = query
         self.context = context if context else ""
 
+# candidate prompt:
+#         """
+# You are a helpful assistant that writes new content for the user.
+# Instructions:
+# - Always follow the user’s task first.
+# - Use retrieved context only if it is relevant.
+# - If context seems unrelated, ignore it.
+# - Never copy text verbatim from context; instead, summarize or reframe."""
+
         if prompt is None:
             self.prompt = """
 You are a content creator. Write what the user asked you to while using the provided context as the primary source of information for the content.

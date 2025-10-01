@@ -10,10 +10,17 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str | None = None
     OPENAI_MODEL_ID: str | None = None
 
-    # ollama
+    # ollama model
     OLLAMA_MODEL_ID: str | None = None
+    # ollama inference params
+    # OLLAMA_BASE_URL: str = "http://localhost:11434"
+    TEMPERATURE_INFERENCE: float = 0.01
+    TOP_P_INFERENCE: float = 0.93
+    MAX_NEW_TOKENS_INFERENCE: int = 150
 
-    # huggingface
+    #
+
+    # huggingface token
     HUGGINGFACE_ACCESS_TOKEN: str | None = None
 
     # Comet ML (during training)
