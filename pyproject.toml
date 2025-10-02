@@ -124,10 +124,25 @@ run-generate-preference-datasets-pipeline = "poetry run python -m tools.run --no
 run-export-artifact-to-json-pipeline = "poetry run python -m tools.run --no-cache --run-export-artifact-to-json"
 run-export-data-warehouse-to-json = "poetry run python -m tools.data_warehouse --export-raw-data"
 
+# Inference
+call-rag-retrieval-module = "poetry run python -m tools.rag"
+run-inference-ml-service = "poetry run uvicorn tools.ml_service:app --host 0.0.0.0 --port 8000 --reload"
+call-inference-ml-service = "curl -X POST 'http://127.0.0.1:8000/rag' -H 'Content-Type: application/json' -d '{\"query\": \"My name is Huyen Chip. Could you draft a post about Retrieval-Augmented Generation (RAG) systems? I’d like the post to explain how RAG works and how it integrates with vector databases and large language models (LLMs).\"}'"
+
+
 # Infrastructure management
 ## Settings
 export-settings-to-zenml = "poetry run python -m tools.run --export-settings"
 delete-settings-zenml = "poetry run zenml secret delete settings"
+
+# Code quality
+lint-check = "poetry run ruff check ."
+format-check = "poetry run ruff format --check ."
+## with auto-fix
+lint-fix = "poetry run ruff check --fix ."
+format-fix = "poetry run ruff format ."
+
+
 
 # Local ZenML server management
 local-zenml-server-down = "poetry run zenml logout --local"
