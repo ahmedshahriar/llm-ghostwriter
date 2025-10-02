@@ -7,14 +7,19 @@ from loguru import logger
 
 from core.settings import settings
 
-from pipelines import (digital_data_etl,
-                       feature_engineering,
-                       export_artifact_to_json, generate_datasets)
+from pipelines import (
+    digital_data_etl,
+    feature_engineering,
+    export_artifact_to_json,
+    generate_datasets,
+)
+
 
 class PipelineOptions(TypedDict, total=False):
     enable_cache: bool
     config_path: Path | str
     run_name: str
+
 
 @click.command()
 @click.option(
@@ -58,22 +63,23 @@ class PipelineOptions(TypedDict, total=False):
     default=False,
     help="Whether to run the preference dataset generation pipeline.",
 )
-def main(no_cache: bool = False,
-         etl_config_filename: str = "digital_data_etl_jay_alammar.yaml",
-         run_etl: bool = False,
-         run_export_artifact_to_json: bool = False,
-         run_feature_engineering: bool = False,
-         run_generate_instruct_datasets: bool = False,
-         run_generate_preference_datasets: bool = False,
-         export_settings: bool = False, # turn to True to export settings
-         ) -> None:
+def main(
+    no_cache: bool = False,
+    etl_config_filename: str = "digital_data_etl_jay_alammar.yaml",
+    run_etl: bool = False,
+    run_export_artifact_to_json: bool = False,
+    run_feature_engineering: bool = False,
+    run_generate_instruct_datasets: bool = False,
+    run_generate_preference_datasets: bool = False,
+    export_settings: bool = False,  # turn to True to export settings
+) -> None:
     assert (
-            run_etl
-            or run_export_artifact_to_json
-            or run_feature_engineering
-            or run_generate_instruct_datasets
-            or run_generate_preference_datasets
-            or export_settings
+        run_etl
+        or run_export_artifact_to_json
+        or run_feature_engineering
+        or run_generate_instruct_datasets
+        or run_generate_preference_datasets
+        or export_settings
     ), "Please specify an action to run."
 
     if export_settings:
@@ -86,8 +92,12 @@ def main(no_cache: bool = False,
     if run_etl:
         run_args_etl = {}
         pipeline_args["config_path"] = root_dir / "configs" / etl_config_filename
-        assert pipeline_args["config_path"].exists(), f"Config file not found: {pipeline_args['config_path']}"
-        pipeline_args["run_name"] = f"digital_data_etl_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
+        assert pipeline_args["config_path"].exists(), (
+            f"Config file not found: {pipeline_args['config_path']}"
+        )
+        pipeline_args["run_name"] = (
+            f"digital_data_etl_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
+        )
         logger.info(f"Running {pipeline_args}...{run_args_etl}")
 
         # it will parse the YAML config and pass the arguments to the digital_data_etl pipeline
@@ -95,33 +105,49 @@ def main(no_cache: bool = False,
         digital_data_etl.with_options(**pipeline_args)(**run_args_etl)
     if run_export_artifact_to_json:
         run_args_etl = {}
-        pipeline_args["config_path"] = root_dir / "configs" / "export_artifact_to_json.yaml"
-        assert pipeline_args["config_path"].exists(), f"Config file not found: {pipeline_args['config_path']}"
-        pipeline_args["run_name"] = f"export_artifact_to_json_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
+        pipeline_args["config_path"] = (
+            root_dir / "configs" / "export_artifact_to_json.yaml"
+        )
+        assert pipeline_args["config_path"].exists(), (
+            f"Config file not found: {pipeline_args['config_path']}"
+        )
+        pipeline_args["run_name"] = (
+            f"export_artifact_to_json_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
+        )
         logger.info(f"Running {pipeline_args}...{run_args_etl}")
         export_artifact_to_json.with_options(**pipeline_args)(**run_args_etl)
     if run_feature_engineering:
         run_args_fe = {}
         pipeline_args["config_path"] = root_dir / "configs" / "feature_engineering.yaml"
-        pipeline_args["run_name"] = f"feature_engineering_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
+        pipeline_args["run_name"] = (
+            f"feature_engineering_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
+        )
         logger.info(f"Running {pipeline_args}...{run_args_fe}")
         feature_engineering.with_options(**pipeline_args)(**run_args_fe)
     if run_generate_instruct_datasets:
         run_args_gd = {}
-        pipeline_args["config_path"] = root_dir / "configs" / "generate_instruct_datasets.yaml"
-        pipeline_args["run_name"] = f"generate_instruct_datasets_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
+        pipeline_args["config_path"] = (
+            root_dir / "configs" / "generate_instruct_datasets.yaml"
+        )
+        pipeline_args["run_name"] = (
+            f"generate_instruct_datasets_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
+        )
         logger.info(f"Running {pipeline_args}...{run_args_gd}")
         generate_datasets.with_options(**pipeline_args)(**run_args_gd)
     if run_generate_preference_datasets:
         run_args_gd = {}
-        pipeline_args["config_path"] = root_dir / "configs" / "generate_preference_datasets.yaml"
-        pipeline_args["run_name"] = f"generate_preference_datasets_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
+        pipeline_args["config_path"] = (
+            root_dir / "configs" / "generate_preference_datasets.yaml"
+        )
+        pipeline_args["run_name"] = (
+            f"generate_preference_datasets_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
+        )
         logger.info(f"Running {pipeline_args}...{run_args_gd}")
         # enable langchain debug
         # from langchain_core.globals import set_debug
         # set_debug(True)
         generate_datasets.with_options(**pipeline_args)(**run_args_gd)
 
-if __name__ == "__main__":
-        main()
 
+if __name__ == "__main__":
+    main()

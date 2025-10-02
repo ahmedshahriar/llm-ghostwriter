@@ -1,18 +1,24 @@
 import re
 
-from langchain.text_splitter import RecursiveCharacterTextSplitter, SentenceTransformersTokenTextSplitter
+from langchain.text_splitter import (
+    RecursiveCharacterTextSplitter,
+    SentenceTransformersTokenTextSplitter,
+)
 
 from core.application.networks import EmbeddingModelSingleton
 
 embedding_model = EmbeddingModelSingleton()
 
+
 # This function splits the text into chunks based on character and token limits.
 def chunk_text(text: str, chunk_size: int = 500, chunk_overlap: int = 50) -> list[str]:
-    character_splitter = RecursiveCharacterTextSplitter(separators=["\n\n"], chunk_size=chunk_size, chunk_overlap=0)
+    character_splitter = RecursiveCharacterTextSplitter(
+        separators=["\n\n"], chunk_size=chunk_size, chunk_overlap=0
+    )
     text_split_by_characters = character_splitter.split_text(text)
 
     token_splitter = SentenceTransformersTokenTextSplitter(
-        chunk_overlap=chunk_overlap, # each chunk will overlap with the next one by 50 tokens
+        chunk_overlap=chunk_overlap,  # each chunk will overlap with the next one by 50 tokens
         tokens_per_chunk=embedding_model.max_input_length,
         model_name=embedding_model.model_id,
     )
@@ -27,6 +33,7 @@ def chunk_document(text: str, min_length: int, max_length: int) -> list[str]:
     """Alias for chunk_article()."""
 
     return chunk_article(text, min_length, max_length)
+
 
 # This function splits the article into chunks based on sentence boundaries while respecting the min and max length constraints.
 def chunk_article(text: str, min_length: int, max_length: int) -> list[str]:

@@ -17,8 +17,21 @@ from .embedding_data_handlers import (
     ArticleEmbeddingHandler,
     PostEmbeddingHandler,
     QueryEmbeddingHandler,
-    RepositoryEmbeddingHandler
+    RepositoryEmbeddingHandler,
 )
 
-__all__ = ["ChunkingDataHandler", "ArticleChunkingHandler", "PostChunkingHandler", "RepositoryChunkingHandler",
-           "CleaningDataHandler", "ArticleCleaningHandler", "PostCleaningHandler", "RepositoryCleaningHandler"]
+__all__ = [
+    "ChunkingDataHandler",
+    "ArticleChunkingHandler",
+    "PostChunkingHandler",
+    "RepositoryChunkingHandler",
+    "CleaningDataHandler",
+    "ArticleCleaningHandler",
+    "PostCleaningHandler",
+    "RepositoryCleaningHandler",
+    "EmbeddingDataHandler",
+    "ArticleEmbeddingHandler",
+    "PostEmbeddingHandler",
+    "QueryEmbeddingHandler",
+    "RepositoryEmbeddingHandler",
+]

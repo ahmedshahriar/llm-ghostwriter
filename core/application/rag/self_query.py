@@ -1,5 +1,4 @@
 import opik
-from langchain_openai import ChatOpenAI
 from langchain_ollama import ChatOllama
 from loguru import logger
 
@@ -10,6 +9,7 @@ from core.settings import settings
 
 from .base import RAGStep
 from .prompt_templates import SelfQueryTemplate
+
 
 class SelfQuery(RAGStep):
     @opik.track(name="SelfQuery.generate")
@@ -37,9 +37,12 @@ class SelfQuery(RAGStep):
 
         return query
 
+
 # python -m core.application.rag.self_query
 if __name__ == "__main__":
-    query = Query.from_str("I am Huyen Chip. Write an article about the best types of advanced RAG methods.")
+    query = Query.from_str(
+        "I am Huyen Chip. Write an article about the best types of advanced RAG methods."
+    )
     self_query = SelfQuery()
     query = self_query.generate(query)
     logger.info(f"Extracted author_id: {query.author_id}")

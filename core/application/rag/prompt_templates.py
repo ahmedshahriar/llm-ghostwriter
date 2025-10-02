@@ -28,7 +28,7 @@ class QueryExpansionTemplate(PromptTemplateFactory):
 
 class SelfQueryTemplate(PromptTemplateFactory):
     prompt: str = """You are an AI language model assistant. Your task is to extract information from a user question.
-    The required information that needs to be extracted is the user name or user id. 
+    The required information that needs to be extracted is the user name or user id.
     Your response should consists of only the extracted user name (e.g., John Doe) or id (e.g. 1345256), nothing else.
     If the user question does not contain any user name or id, you should return the following token: none.
 

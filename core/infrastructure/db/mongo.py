@@ -4,6 +4,7 @@ from pymongo.errors import ConnectionFailure
 
 from core.settings import settings
 
+
 class MongoDatabaseConnector:
     _instance: MongoClient | None = None
 
@@ -16,7 +17,9 @@ class MongoDatabaseConnector:
 
                 raise
 
-        logger.info(f"Connection to MongoDB with URI successful: {settings.DATABASE_HOST}")
+        logger.info(
+            f"Connection to MongoDB with URI successful: {settings.DATABASE_HOST}"
+        )
 
         return cls._instance
 

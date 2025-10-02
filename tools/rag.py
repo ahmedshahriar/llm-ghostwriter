@@ -11,10 +11,10 @@ if __name__ == "__main__":
     query = """
         My name is Huyen Chip.
 
-        Could you help me draft a LinkedIn post about Retrieval-Augmented Generation (RAG) systems?  
+        Could you help me draft a LinkedIn post about Retrieval-Augmented Generation (RAG) systems?
         I’d like the post to highlight:
-            - the core mechanism of how RAG operates  
-            - the role of vector databases and how they connect with large language models (LLMs).  
+            - the core mechanism of how RAG operates
+            - the role of vector databases and how they connect with large language models (LLMs).
         """
 
     retriever = ContextRetriever(mock=False)

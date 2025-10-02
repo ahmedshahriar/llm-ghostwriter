@@ -3,13 +3,16 @@ from core.domain.embedded_chunks import EmbeddedChunk
 from core.domain.queries import Query
 from .base import RAGStep
 
+
 class Reranker(RAGStep):
     def __init__(self, mock: bool = False) -> None:
         super().__init__(mock=mock)
 
         self._model = CrossEncoderModelSingleton()
 
-    def generate(self, query: Query, chunks: list[EmbeddedChunk], keep_top_k: int) -> list[EmbeddedChunk]:
+    def generate(
+        self, query: Query, chunks: list[EmbeddedChunk], keep_top_k: int
+    ) -> list[EmbeddedChunk]:
         if self._mock:
             return chunks
 

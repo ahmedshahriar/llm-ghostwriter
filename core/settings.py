@@ -4,6 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from zenml.client import Client
 from zenml.exceptions import EntityExistsError
 
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
     # OpenAI
@@ -21,7 +22,13 @@ class Settings(BaseSettings):
     MAX_NEW_TOKENS_INFERENCE: int = 1024
     TOP_P_INFERENCE: float = 0.90
     REPETITION_PENALTY: float = 1.05
-    HF_MODEL_DEVICE: str = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+    HF_MODEL_DEVICE: str = (
+        "cuda"
+        if torch.cuda.is_available()
+        else "mps"
+        if torch.backends.mps.is_available()
+        else "cpu"
+    )
 
     # huggingface token
     HUGGINGFACE_ACCESS_TOKEN: str | None = None
@@ -31,20 +38,26 @@ class Settings(BaseSettings):
     COMET_PROJECT: str | None = None
 
     # MongoDB database
-    DATABASE_HOST: str | None = None # mongodb://localhost:27017/
+    DATABASE_HOST: str | None = None  # mongodb://localhost:27017/
     DATABASE_NAME: str | None = None
 
     # Qdrant vector database
     USE_QDRANT_CLOUD: bool = False
-    QDRANT_DATABASE_HOST: str | None = None # localhost
-    QDRANT_DATABASE_PORT: int | None = None # 6333
+    QDRANT_DATABASE_HOST: str | None = None  # localhost
+    QDRANT_DATABASE_PORT: int | None = None  # 6333
     QDRANT_CLOUD_URL: str = "str"
     QDRANT_APIKEY: str | None = None
 
     # RAG
     TEXT_EMBEDDING_MODEL_ID: str = "sentence-transformers/all-MiniLM-L6-v2"
     RERANKING_CROSS_ENCODER_MODEL_ID: str = "cross-encoder/ms-marco-MiniLM-L-4-v2"
-    RAG_MODEL_DEVICE: str = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+    RAG_MODEL_DEVICE: str = (
+        "cuda"
+        if torch.cuda.is_available()
+        else "mps"
+        if torch.backends.mps.is_available()
+        else "cpu"
+    )
 
     @property
     def OPENAI_MAX_TOKEN_WINDOW(self) -> int:
@@ -53,7 +66,9 @@ class Settings(BaseSettings):
             "gpt-4.1-nano": 1_047_576,
         }.get(self.OPENAI_MODEL_ID, 128_000)
 
-        max_token_window = int(official_max_token_window * 0.90) # Use 90% of the official max token window to be safe
+        max_token_window = int(
+            official_max_token_window * 0.90
+        )  # Use 90% of the official max token window to be safe
 
         return max_token_window
 
@@ -93,5 +108,6 @@ class Settings(BaseSettings):
             logger.warning(
                 "Secret 'scope' already exists. Delete it manually by running 'zenml secret delete settings', before trying to recreate it."
             )
+
 
 settings = Settings.load_settings()

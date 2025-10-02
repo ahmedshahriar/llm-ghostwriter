@@ -17,11 +17,11 @@ class InferenceExecutor:
         self.context = context if context else ""
 
         if prompt is None:
-#             self.prompt = """
-# You are a content creator. Write what the user asked you to while using the provided context as the primary source of information for the content.
-# User query: {query}
-# Context: {context}
-#             """
+            #             self.prompt = """
+            # You are a content creator. Write what the user asked you to while using the provided context as the primary source of information for the content.
+            # User query: {query}
+            # Context: {context}
+            #             """
             self.prompt = """Below is an instruction that describes a task. Write a response that appropriately completes the request.
 
 ### Instruction:
@@ -36,7 +36,7 @@ User query: {query}
 ### Input:
 You are given numbered context chunks. Treat them as your only knowledge source.
 
-Context: 
+Context:
 {context}
 
 ### Response:"""

@@ -14,6 +14,7 @@ _database = connection.get_database(settings.DATABASE_NAME)
 
 T = TypeVar("T", bound="NoSQLBaseDocument")
 
+
 class NoSQLBaseDocument(BaseModel, Generic[T], ABC):
     id: UUID4 = Field(default_factory=uuid.uuid4)
 
@@ -42,7 +43,9 @@ class NoSQLBaseDocument(BaseModel, Generic[T], ABC):
         exclude_unset = kwargs.pop("exclude_unset", False)
         by_alias = kwargs.pop("by_alias", True)
 
-        parsed = self.model_dump(exclude_unset=exclude_unset, by_alias=by_alias, **kwargs)
+        parsed = self.model_dump(
+            exclude_unset=exclude_unset, by_alias=by_alias, **kwargs
+        )
 
         if "_id" not in parsed and "id" in parsed:
             parsed["_id"] = str(parsed.pop("id"))
@@ -77,10 +80,11 @@ class NoSQLBaseDocument(BaseModel, Generic[T], ABC):
 
             return new_instance
         except errors.OperationFailure:
-            logger.exception(f"Failed to retrieve document with filter options: {filter_options}")
+            logger.exception(
+                f"Failed to retrieve document with filter options: {filter_options}"
+            )
 
             raise
-
 
     @classmethod
     def bulk_insert(cls: Type[T], documents: list[T], **kwargs) -> bool:
@@ -113,7 +117,11 @@ class NoSQLBaseDocument(BaseModel, Generic[T], ABC):
         collection = _database[cls.get_collection_name()]
         try:
             instances = collection.find(filter_options)
-            return [document for instance in instances if (document := cls.from_mongo(instance)) is not None]
+            return [
+                document
+                for instance in instances
+                if (document := cls.from_mongo(instance)) is not None
+            ]
         except errors.OperationFailure:
             logger.error("Failed to retrieve documents")
 
@@ -127,7 +135,6 @@ class NoSQLBaseDocument(BaseModel, Generic[T], ABC):
             )
 
         return cls.Settings.name
-
 
     def model_dump(self: T, **kwargs) -> dict:
         dict_ = super().model_dump(**kwargs)

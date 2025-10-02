@@ -11,9 +11,11 @@ except ImportError:
 from core.domain.base import VectorBaseDocument
 from core.domain.types import DataCategory
 
+
 class DatasetType(str, Enum):
     INSTRUCTION = "instruction"
     PREFERENCE = "preference"
+
 
 #
 class InstructDatasetSample(VectorBaseDocument):
@@ -23,6 +25,7 @@ class InstructDatasetSample(VectorBaseDocument):
     class Config:
         category = DataCategory.INSTRUCT_DATASET_SAMPLES
 
+
 #
 class PreferenceDatasetSample(VectorBaseDocument):
     instruction: str
@@ -31,6 +34,7 @@ class PreferenceDatasetSample(VectorBaseDocument):
 
     class Config:
         category = DataCategory.PREFERENCE_DATASET_SAMPLES
+
 
 #
 class InstructDataset(VectorBaseDocument):
@@ -47,7 +51,10 @@ class InstructDataset(VectorBaseDocument):
     def to_huggingface(self) -> "Dataset":
         data = [sample.model_dump() for sample in self.samples]
         return Dataset.from_dict(
-            {"instruction": [d["instruction"] for d in data], "output": [d["answer"] for d in data]}
+            {
+                "instruction": [d["instruction"] for d in data],
+                "output": [d["answer"] for d in data],
+            }
         )
 
 
@@ -57,8 +64,14 @@ class TrainTestSplit(VectorBaseDocument):
     test_split_size: float = 0.2
 
     def to_huggingface(self, flatten: bool = False) -> "DatasetDict":
-        train_datasets = {category.value: dataset.to_huggingface() for category, dataset in self.train.items()}
-        test_datasets = {category.value: dataset.to_huggingface() for category, dataset in self.test.items()}
+        train_datasets = {
+            category.value: dataset.to_huggingface()
+            for category, dataset in self.train.items()
+        }
+        test_datasets = {
+            category.value: dataset.to_huggingface()
+            for category, dataset in self.test.items()
+        }
 
         if flatten:
             train_datasets = concatenate_datasets(list(train_datasets.values()))
@@ -77,6 +90,7 @@ class InstructTrainTestSplit(TrainTestSplit):
 
     class Config:
         category = DataCategory.INSTRUCT_DATASET
+
 
 class PreferenceDataset(VectorBaseDocument):
     category: DataCategory
@@ -107,6 +121,7 @@ class PreferenceTrainTestSplit(TrainTestSplit):
 
     class Config:
         category = DataCategory.PREFERENCE_DATASET
+
 
 def build_dataset(dataset_type, *args, **kwargs):
     if dataset_type == DatasetType.INSTRUCTION:
