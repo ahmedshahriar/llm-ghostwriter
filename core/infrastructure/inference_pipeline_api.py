@@ -26,7 +26,7 @@ class QueryResponse(BaseModel):
 @opik.track
 def call_llm_service(query: str, context: str | None) -> str:
     llm = LLMInferenceTransformersLocal(
-        model_id="ahmedshahriar/GhostWriterLlama-3.2-1B-DPO",
+        model_id=settings.HUGGINGFACE_INFERENCE_MODEL_ID,
     )
     answer = InferenceExecutor(llm, query, context).execute()
 

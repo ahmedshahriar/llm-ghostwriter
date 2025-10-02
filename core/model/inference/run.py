@@ -16,21 +16,30 @@ class InferenceExecutor:
         self.query = query
         self.context = context if context else ""
 
-# candidate prompt:
-#         """
-# You are a helpful assistant that writes new content for the user.
-# Instructions:
-# - Always follow the user’s task first.
-# - Use retrieved context only if it is relevant.
-# - If context seems unrelated, ignore it.
-# - Never copy text verbatim from context; instead, summarize or reframe."""
-
         if prompt is None:
-            self.prompt = """
-You are a content creator. Write what the user asked you to while using the provided context as the primary source of information for the content.
+#             self.prompt = """
+# You are a content creator. Write what the user asked you to while using the provided context as the primary source of information for the content.
+# User query: {query}
+# Context: {context}
+#             """
+            self.prompt = """Below is an instruction that describes a task. Write a response that appropriately completes the request.
+
+### Instruction:
+You are a content creator. Write what the user asked using the provided context as the primary source.
+- Aim for at least 800 words unless the user asked otherwise.
+- If crucial info is missing from the context, say so briefly; do NOT invent facts.
+- Use clear headings and paragraphs with markdown format.
+- Cover background, key points, examples, and a brief conclusion if applicable.
+
 User query: {query}
-Context: {context}
-            """
+
+### Input:
+You are given numbered context chunks. Treat them as your only knowledge source.
+
+Context: 
+{context}
+
+### Response:"""
         else:
             self.prompt = prompt
 
@@ -38,9 +47,10 @@ Context: {context}
         self.llm.set_payload(
             inputs=self.prompt.format(query=self.query, context=self.context),
             parameters={
-                "max_new_tokens": settings.MAX_NEW_TOKENS_INFERENCE,
-                "repetition_penalty": 1.1,
                 "temperature": settings.TEMPERATURE_INFERENCE,
+                "max_new_tokens": settings.MAX_NEW_TOKENS_INFERENCE,
+                "top_p": settings.TOP_P_INFERENCE,
+                "repetition_penalty": settings.REPETITION_PENALTY,
             },
         )
         answer = self.llm.inference()[0]["generated_text"]

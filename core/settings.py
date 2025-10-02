@@ -14,12 +14,14 @@ class Settings(BaseSettings):
     OLLAMA_MODEL_ID: str | None = None
     # ollama inference params
     # OLLAMA_BASE_URL: str = "http://localhost:11434"
-    TEMPERATURE_INFERENCE: float = 0.01
-    TOP_P_INFERENCE: float = 0.93
-    MAX_NEW_TOKENS_INFERENCE: int = 150
 
     # huggingface model
     HUGGINGFACE_INFERENCE_MODEL_ID: str | None = None
+    TEMPERATURE_INFERENCE: float = 0.1
+    MAX_NEW_TOKENS_INFERENCE: int = 1024
+    TOP_P_INFERENCE: float = 0.90
+    REPETITION_PENALTY: float = 1.05
+    HF_MODEL_DEVICE: str = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
 
     # huggingface token
     HUGGINGFACE_ACCESS_TOKEN: str | None = None

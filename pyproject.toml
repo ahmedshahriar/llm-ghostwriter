@@ -39,7 +39,12 @@ dependencies = [
     "accelerate (==1.10.1)",
     "tokenizers (==0.20.3)",
     # https://discuss.huggingface.co/t/importerror-cannot-import-name-pretrainedmodel-from-transformers/167797/2
-    "torch (>=2.8.0,<3.0.0)"
+    "torch (>=2.8.0,<3.0.0)",
+
+    # jupyter dependencies
+    "ipywidgets (>=8.1.7,<9.0.0)",
+    "nbformat (>=5.10.4,<6.0.0)",
+    "nbconvert (>=7.16.6,<8.0.0)"
 
 ]
 

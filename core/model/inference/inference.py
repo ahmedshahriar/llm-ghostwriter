@@ -2,35 +2,39 @@ from typing import Any, Dict, List, Optional
 from loguru import logger
 
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
+from transformers import AutoModelForCausalLM, AutoTokenizer, StoppingCriteria, GenerationConfig, StoppingCriteriaList
 
 from core.domain.inference import Inference
 from core.settings import settings
 
+class StopOnSequences(StoppingCriteria):
+    def __init__(self, stop_sequences: List[str], tokenizer: Any, prompt_len: int):
+        self.stop_token_ids: List[List[int]] = [
+            tokenizer.encode(s, add_special_tokens=False) for s in stop_sequences
+        ]
+        # Filter out empty encodings just in case
+        self.stop_token_ids = [ids for ids in self.stop_token_ids if len(ids) > 0]
+        self.prompt_len = prompt_len
 
-
-class _StopOnSequences(torch.nn.Module if torch is not None else object):
-    def __init__(self, stop_sequences: List[str], tokenizer: Any) -> None:
-        if torch is None:
-            return
-        super().__init__()
-        self.stop_token_ids = [tokenizer.encode(s, add_special_tokens=False) for s in stop_sequences]
-        self._finished = False
-    def reset(self): self._finished = False
-    def forward(self, input_ids, scores, **kwargs):  # type: ignore[override]
-        if self._finished or torch is None: return False
+    def __call__(self, input_ids: torch.LongTensor, scores: torch.FloatTensor, **kwargs) -> bool:
+        # Expect batch size 1; assert to avoid silent misuse
+        if input_ids.shape[0] != 1:
+            raise ValueError("StopOnSequences currently supports batch_size == 1")
+        seq = input_ids[0]
+        # Only check the generated portion (after the prompt)
+        gen_len = seq.shape[0] - self.prompt_len
+        if gen_len <= 0:
+            return False
         for ids in self.stop_token_ids:
-            if ids and input_ids[0, -len(ids):].tolist() == ids:
-                self._finished = True
+            L = len(ids)
+            if L <= gen_len and torch.equal(seq[-L:], torch.tensor(ids, device=seq.device)):
                 return True
         return False
 
 
+
 class LLMInferenceTransformersLocal(Inference):
-    """
-    Local Hugging Face Transformers inference (Apple Silicon/MPS-friendly).
-    API compatible with the InferenceExecutor class: set_payload(...); inference() -> [{"generated_text": "..."}]
-    """
+    """ Huggingface Transformers local model inference"""
 
     # per-process shared cache (avoids reloading)
     _shared_model = None
@@ -51,10 +55,10 @@ class LLMInferenceTransformersLocal(Inference):
                 "Install PyTorch and Transformers: e.g., pip install 'torch>=2.3.0' 'transformers>=4.44.0' 'accelerate>=0.33.0'"
             )
 
-        self.model_id = model_id or getattr(settings, "HUGGINGFACE_MODEL_ID", None) or "ahmedshahriar/GhostWriterLlama-3.2-1B-DPO"
+        self.model_id = model_id or settings.HUGGINGFACE_INFERENCE_MODEL_ID
 
         # Device & dtype
-        self._device = device or ("mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu"))
+        self._device = device or settings.HF_MODEL_DEVICE
         if torch_dtype is None:
             if self._device == "mps":
                 self._dtype = torch.float16
@@ -65,7 +69,7 @@ class LLMInferenceTransformersLocal(Inference):
         else:
             self._dtype = getattr(torch, torch_dtype)
 
-        self._attn_impl = attn_implementation
+        self._attn_impl = attn_implementation # e.g. 'triton' or 'flash_attention_2' or None
 
         # Load (once per process), then bind to instance fields expected by the base class
         if type(self)._shared_model is None:
@@ -99,10 +103,10 @@ class LLMInferenceTransformersLocal(Inference):
         return {
             "inputs": "You are GhostWriter. Say hello in one sentence.",
             "parameters": {
-                "max_new_tokens": getattr(settings, "MAX_NEW_TOKENS_INFERENCE", 256),
-                "top_p": getattr(settings, "TOP_P_INFERENCE", 0.93),
-                "temperature": getattr(settings, "TEMPERATURE_INFERENCE", 0.01),
-                "repetition_penalty": 1.05,
+                "max_new_tokens": settings.MAX_NEW_TOKENS_INFERENCE,
+                "top_p": settings.TOP_P_INFERENCE,
+                "temperature": settings.TEMPERATURE_INFERENCE,
+                "repetition_penalty": settings.REPETITION_PENALTY,
                 "do_sample": True,
                 "return_full_text": False,
                 # "stop": ["</s>"],
@@ -110,6 +114,7 @@ class LLMInferenceTransformersLocal(Inference):
         }
 
     def set_payload(self, inputs: str, parameters: Optional[Dict[str, Any]] = None) -> None:
+        logger.debug(f"Setting payload: ##### {inputs}")
         self.payload["inputs"] = inputs
         if parameters:
             self.payload["parameters"].update(parameters)
@@ -121,37 +126,56 @@ class LLMInferenceTransformersLocal(Inference):
                 gc_kwargs[k] = params[k]
         return GenerationConfig(**gc_kwargs)
 
+
     def inference(self) -> Dict[str, Any]:
         if self.model is None or getattr(self, "tokenizer", None) is None:
             raise RuntimeError("Model not loaded")
 
+        # --- Inputs & params ---
         prompt: str = self.payload.get("inputs", "")
-        params: Dict[str, Any] = self.payload.get("parameters", {})
+        params: Dict[str, Any] = self.payload.get("parameters", {}) or {}
         gen_config = self._build_generation_config(params)
 
-        # Optional stop sequences
-        stop_sequences = params.get("stop", [])
-        stopping_criteria = None
-        if stop_sequences and torch is not None:
-            stopping_criteria = torch.nn.ModuleList([_StopOnSequences(stop_sequences, self.tokenizer)])  # type: ignore
-
+        # --- Tokenize prompt ---
         input_ids = self.tokenizer(prompt, return_tensors="pt").input_ids
-        if self._device == "mps":
-            input_ids = input_ids.to("mps")
-        elif self._device == "cuda":
-            input_ids = input_ids.to("cuda")
+        if self._device in ("mps", "cuda"):
+            input_ids = input_ids.to(self._device)
+        prompt_len = input_ids.shape[1]
 
+        # --- Optional stop sequences (as StoppingCriteria) ---
+        stop_sequences = params.get("stop", []) or []
+        stopping_criteria = None
+        if stop_sequences:
+            # Assumes your StopOnSequences class is defined as in your latest snippet
+            stopping_criteria = StoppingCriteriaList([
+                StopOnSequences(stop_sequences=stop_sequences, tokenizer=self.tokenizer, prompt_len=prompt_len)
+            ])
+
+        # --- Generate ---
         with torch.no_grad():
             outputs = self.model.generate(
                 input_ids=input_ids,
                 generation_config=gen_config,
                 stopping_criteria=stopping_criteria,
                 pad_token_id=self.tokenizer.eos_token_id,
+                eos_token_id=self.tokenizer.eos_token_id,  # keep EOS stopping too
             )
 
-        text = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
-        if not params.get("return_full_text", False):
-            prompt_len = input_ids.shape[1]
-            text = self.tokenizer.decode(outputs[0][prompt_len:], skip_special_tokens=True)
+        # --- Decode according to return_full_text ---
+        return_full_text: bool = bool(params.get("return_full_text", False))
+        full_output_tokens = outputs[0]
+        if return_full_text:
+            decoded = self.tokenizer.decode(full_output_tokens, skip_special_tokens=True)
+        else:
+            decoded = self.tokenizer.decode(full_output_tokens[prompt_len:], skip_special_tokens=True)
 
-        return [{"generated_text": text}]
+
+        # --- Trim trailing stop sequence (from what we actually return) ---
+        if stop_sequences and decoded:
+            # trim the longest matching stop first (handles overlaps)
+            for s in sorted(stop_sequences, key=len, reverse=True):
+                if s and decoded.endswith(s):
+                    decoded = decoded[:-len(s)]
+                    break
+
+        return [{"generated_text": decoded}]
