@@ -18,7 +18,7 @@ class Settings(BaseSettings):
 
     # huggingface model
     HUGGINGFACE_INFERENCE_MODEL_ID: str | None = None
-    TEMPERATURE_INFERENCE: float = 0.1
+    TEMPERATURE_INFERENCE: float = 0.15
     MAX_NEW_TOKENS_INFERENCE: int = 1024
     TOP_P_INFERENCE: float = 0.90
     REPETITION_PENALTY: float = 1.05
@@ -58,6 +58,11 @@ class Settings(BaseSettings):
         if torch.backends.mps.is_available()
         else "cpu"
     )
+
+    # uvicorn
+    UVICORN_HOST: str | None = None
+    UVICORN_PORT: int = 8000
+    UVICORN_RELOAD: bool = True
 
     @property
     def OPENAI_MAX_TOKEN_WINDOW(self) -> int:
