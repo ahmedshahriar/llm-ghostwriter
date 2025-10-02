@@ -1,8 +1,8 @@
+from typing import Annotated
 from urllib.parse import urlparse
 
 from loguru import logger
 from tqdm import tqdm
-from typing_extensions import Annotated
 from zenml import get_step_context, step
 
 from core.application.crawlers.dispatcher import CrawlerDispatcher

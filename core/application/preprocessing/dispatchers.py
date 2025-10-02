@@ -5,21 +5,17 @@ from core.domain.types import DataCategory
 
 from .handlers import (
     ArticleChunkingHandler,
-    ChunkingDataHandler,
-    PostChunkingHandler,
-    RepositoryChunkingHandler,
-)
-from .handlers import (
     ArticleCleaningHandler,
-    CleaningDataHandler,
-    PostCleaningHandler,
-    RepositoryCleaningHandler,
-)
-from .handlers import (
     ArticleEmbeddingHandler,
+    ChunkingDataHandler,
+    CleaningDataHandler,
     EmbeddingDataHandler,
+    PostChunkingHandler,
+    PostCleaningHandler,
     PostEmbeddingHandler,
     QueryEmbeddingHandler,
+    RepositoryChunkingHandler,
+    RepositoryCleaningHandler,
     RepositoryEmbeddingHandler,
 )
 

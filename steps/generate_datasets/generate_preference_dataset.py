@@ -1,6 +1,5 @@
-from typing import Any
+from typing import Annotated, Any
 
-from typing_extensions import Annotated
 from zenml import ArtifactConfig, get_step_context, step
 
 from core.application.dataset import generation

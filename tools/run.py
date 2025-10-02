@@ -1,16 +1,15 @@
 from datetime import datetime as dt
-from typing import TypedDict
 from pathlib import Path
+from typing import TypedDict
 
 import click
 from loguru import logger
 
 from core.settings import settings
-
 from pipelines import (
     digital_data_etl,
-    feature_engineering,
     export_artifact_to_json,
+    feature_engineering,
     generate_datasets,
 )
 

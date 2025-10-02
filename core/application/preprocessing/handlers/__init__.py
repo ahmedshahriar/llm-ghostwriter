@@ -1,20 +1,18 @@
 from .chunking_data_handlers import (
-    ChunkingDataHandler,
     ArticleChunkingHandler,
+    ChunkingDataHandler,
     PostChunkingHandler,
     RepositoryChunkingHandler,
 )
-
 from .cleaning_data_handlers import (
-    CleaningDataHandler,
     ArticleCleaningHandler,
+    CleaningDataHandler,
     PostCleaningHandler,
     RepositoryCleaningHandler,
 )
-
 from .embedding_data_handlers import (
-    EmbeddingDataHandler,
     ArticleEmbeddingHandler,
+    EmbeddingDataHandler,
     PostEmbeddingHandler,
     QueryEmbeddingHandler,
     RepositoryEmbeddingHandler,

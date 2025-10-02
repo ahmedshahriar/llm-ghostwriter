@@ -1,6 +1,7 @@
 from core.application.networks import CrossEncoderModelSingleton
 from core.domain.embedded_chunks import EmbeddedChunk
 from core.domain.queries import Query
+
 from .base import RAGStep
 
 

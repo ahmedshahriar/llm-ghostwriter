@@ -1,12 +1,11 @@
 from functools import cached_property
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 from loguru import logger
 from numpy.typing import NDArray
-from sentence_transformers.SentenceTransformer import SentenceTransformer
 from sentence_transformers.cross_encoder import CrossEncoder
+from sentence_transformers.SentenceTransformer import SentenceTransformer
 from transformers import AutoTokenizer
 
 from core.settings import settings
@@ -23,7 +22,7 @@ class EmbeddingModelSingleton(metaclass=SingletonMeta):
         self,
         model_id: str = settings.TEXT_EMBEDDING_MODEL_ID,
         device: str = settings.RAG_MODEL_DEVICE,
-        cache_dir: Optional[Path] = None,
+        cache_dir: Path | None = None,
     ) -> None:
         self._model_id = model_id
         self._device = device

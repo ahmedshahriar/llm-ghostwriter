@@ -27,7 +27,7 @@ class CrawlerDispatcher:
         parsed_domain = urlparse(domain)
         domain = parsed_domain.netloc
 
-        self._crawlers[r"https://(www\.)?{}/*".format(re.escape(domain))] = crawler
+        self._crawlers[rf"https://(www\.)?{re.escape(domain)}/*"] = crawler
 
     def get_crawler(self, url: str) -> BaseCrawler:
         for pattern, crawler in self._crawlers.items():

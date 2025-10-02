@@ -1,12 +1,12 @@
-from typing import Any, Dict, List, Optional
-from loguru import logger
+from typing import Any
 
 import torch
+from loguru import logger
 from transformers import (
     AutoModelForCausalLM,
     AutoTokenizer,
-    StoppingCriteria,
     GenerationConfig,
+    StoppingCriteria,
     StoppingCriteriaList,
 )
 
@@ -15,8 +15,8 @@ from core.settings import settings
 
 
 class StopOnSequences(StoppingCriteria):
-    def __init__(self, stop_sequences: List[str], tokenizer: Any, prompt_len: int):
-        self.stop_token_ids: List[List[int]] = [
+    def __init__(self, stop_sequences: list[str], tokenizer: Any, prompt_len: int):
+        self.stop_token_ids: list[list[int]] = [
             tokenizer.encode(s, add_special_tokens=False) for s in stop_sequences
         ]
         # Filter out empty encodings just in case
@@ -52,12 +52,12 @@ class LLMInferenceTransformersLocal(Inference):
 
     def __init__(
         self,
-        model_id: Optional[str] = None,
-        torch_dtype: Optional[str] = None,  # 'float16'|'bfloat16'|'float32'
-        device: Optional[str] = None,  # 'mps'|'cuda'|'cpu'
+        model_id: str | None = None,
+        torch_dtype: str | None = None,  # 'float16'|'bfloat16'|'float32'
+        device: str | None = None,  # 'mps'|'cuda'|'cpu'
         low_cpu_mem_usage: bool = True,
-        attn_implementation: Optional[str] = None,
-        default_payload: Optional[Dict[str, Any]] = None,
+        attn_implementation: str | None = None,
+        default_payload: dict[str, Any] | None = None,
     ) -> None:
         super().__init__()  # base sets self.model = None
         if AutoModelForCausalLM is None or AutoTokenizer is None or torch is None:
@@ -123,11 +123,11 @@ class LLMInferenceTransformersLocal(Inference):
         self.model = type(self)._shared_model
         self.tokenizer = type(self)._shared_tokenizer
 
-        self.payload: Dict[str, Any] = (
+        self.payload: dict[str, Any] = (
             default_payload if default_payload else self._default_payload()
         )
 
-    def _default_payload(self) -> Dict[str, Any]:
+    def _default_payload(self) -> dict[str, Any]:
         return {
             "inputs": "You are GhostWriter. Say hello in one sentence.",
             "parameters": {
@@ -142,15 +142,15 @@ class LLMInferenceTransformersLocal(Inference):
         }
 
     def set_payload(
-        self, inputs: str, parameters: Optional[Dict[str, Any]] = None
+        self, inputs: str, parameters: dict[str, Any] | None = None
     ) -> None:
         logger.debug(f"Setting payload: ##### {inputs}")
         self.payload["inputs"] = inputs
         if parameters:
             self.payload["parameters"].update(parameters)
 
-    def _build_generation_config(self, params: Dict[str, Any]) -> GenerationConfig:
-        gc_kwargs: Dict[str, Any] = {}
+    def _build_generation_config(self, params: dict[str, Any]) -> GenerationConfig:
+        gc_kwargs: dict[str, Any] = {}
         for k in [
             "max_new_tokens",
             "temperature",
@@ -165,13 +165,13 @@ class LLMInferenceTransformersLocal(Inference):
                 gc_kwargs[k] = params[k]
         return GenerationConfig(**gc_kwargs)
 
-    def inference(self) -> Dict[str, Any]:
+    def inference(self) -> dict[str, Any]:
         if self.model is None or getattr(self, "tokenizer", None) is None:
             raise RuntimeError("Model not loaded")
 
         # --- Inputs & params ---
         prompt: str = self.payload.get("inputs", "")
-        params: Dict[str, Any] = self.payload.get("parameters", {}) or {}
+        params: dict[str, Any] = self.payload.get("parameters", {}) or {}
         gen_config = self._build_generation_config(params)
 
         # --- Tokenize prompt ---

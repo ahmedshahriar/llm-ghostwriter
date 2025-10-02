@@ -1,5 +1,4 @@
 from abc import ABC
-from typing import Optional
 
 from pydantic import UUID4
 
@@ -15,7 +14,7 @@ class CleanedDocument(VectorBaseDocument, ABC):
 
 
 class CleanedPostDocument(CleanedDocument):
-    image: Optional[str] = None
+    image: str | None = None
 
     class Config:
         name = "cleaned_posts"

@@ -1,5 +1,4 @@
 from abc import ABC
-from typing import Optional
 
 from pydantic import UUID4, Field
 
@@ -17,7 +16,7 @@ class Chunk(VectorBaseDocument, ABC):
 
 
 class PostChunk(Chunk):
-    image: Optional[str] = None
+    image: str | None = None
 
     class Config:
         category = DataCategory.POSTS

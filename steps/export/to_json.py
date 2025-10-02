@@ -1,6 +1,6 @@
 from pathlib import Path
+from typing import Annotated
 
-from typing_extensions import Annotated
 from zenml import step
 
 from core.infrastructure.files_io import JsonFileManager

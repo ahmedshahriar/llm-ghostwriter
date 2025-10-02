@@ -1,6 +1,7 @@
 import uuid
 from abc import ABC
-from typing import Any, Callable, Dict, Generic, Type, TypeVar
+from collections.abc import Callable
+from typing import Any, Generic, TypeVar
 from uuid import UUID
 
 import numpy as np
@@ -31,7 +32,7 @@ class VectorBaseDocument(BaseModel, Generic[T], ABC):
         return hash(self.id)
 
     @classmethod
-    def from_record(cls: Type[T], point: Record) -> T:
+    def from_record(cls: type[T], point: Record) -> T:
         _id = UUID(point.id, version=4)
         payload = point.payload or {}
 
@@ -79,7 +80,7 @@ class VectorBaseDocument(BaseModel, Generic[T], ABC):
         return item
 
     @classmethod
-    def bulk_insert(cls: Type[T], documents: list["VectorBaseDocument"]) -> bool:
+    def bulk_insert(cls: type[T], documents: list["VectorBaseDocument"]) -> bool:
         try:
             cls._bulk_insert(documents)
         except exceptions.UnexpectedResponse:
@@ -101,14 +102,14 @@ class VectorBaseDocument(BaseModel, Generic[T], ABC):
         return True
 
     @classmethod
-    def _bulk_insert(cls: Type[T], documents: list["VectorBaseDocument"]) -> None:
+    def _bulk_insert(cls: type[T], documents: list["VectorBaseDocument"]) -> None:
         points = [doc.to_point() for doc in documents]
 
         connection.upsert(collection_name=cls.get_collection_name(), points=points)
 
     @classmethod
     def bulk_find(
-        cls: Type[T], limit: int = 10, **kwargs
+        cls: type[T], limit: int = 10, **kwargs
     ) -> tuple[list[T], UUID | None]:
         try:
             documents, next_offset = cls._bulk_find(limit=limit, **kwargs)
@@ -123,7 +124,7 @@ class VectorBaseDocument(BaseModel, Generic[T], ABC):
 
     @classmethod
     def _bulk_find(
-        cls: Type[T], limit: int = 10, **kwargs
+        cls: type[T], limit: int = 10, **kwargs
     ) -> tuple[list[T], UUID | None]:
         collection_name = cls.get_collection_name()
 
@@ -145,7 +146,7 @@ class VectorBaseDocument(BaseModel, Generic[T], ABC):
         return documents, next_offset
 
     @classmethod
-    def search(cls: Type[T], query_vector: list, limit: int = 10, **kwargs) -> list[T]:
+    def search(cls: type[T], query_vector: list, limit: int = 10, **kwargs) -> list[T]:
         try:
             documents = cls._search(query_vector=query_vector, limit=limit, **kwargs)
         except exceptions.UnexpectedResponse:
@@ -158,7 +159,7 @@ class VectorBaseDocument(BaseModel, Generic[T], ABC):
         return documents
 
     @classmethod
-    def _search(cls: Type[T], query_vector: list, limit: int = 10, **kwargs) -> list[T]:
+    def _search(cls: type[T], query_vector: list, limit: int = 10, **kwargs) -> list[T]:
         collection_name = cls.get_collection_name()
         records = connection.search(
             collection_name=collection_name,
@@ -173,7 +174,7 @@ class VectorBaseDocument(BaseModel, Generic[T], ABC):
         return documents
 
     @classmethod
-    def get_or_create_collection(cls: Type[T]) -> CollectionInfo:
+    def get_or_create_collection(cls: type[T]) -> CollectionInfo:
         collection_name = cls.get_collection_name()
 
         try:
@@ -192,7 +193,7 @@ class VectorBaseDocument(BaseModel, Generic[T], ABC):
             return connection.get_collection(collection_name=collection_name)
 
     @classmethod
-    def create_collection(cls: Type[T]) -> bool:
+    def create_collection(cls: type[T]) -> bool:
         collection_name = cls.get_collection_name()
         use_vector_index = cls.get_use_vector_index()
 
@@ -216,7 +217,7 @@ class VectorBaseDocument(BaseModel, Generic[T], ABC):
         )
 
     @classmethod
-    def get_category(cls: Type[T]) -> DataCategory:
+    def get_category(cls: type[T]) -> DataCategory:
         if not hasattr(cls, "Config") or not hasattr(cls.Config, "category"):
             raise ImproperlyConfigured(
                 "The class should define a Config class with"
@@ -226,7 +227,7 @@ class VectorBaseDocument(BaseModel, Generic[T], ABC):
         return cls.Config.category
 
     @classmethod
-    def get_collection_name(cls: Type[T]) -> str:
+    def get_collection_name(cls: type[T]) -> str:
         if not hasattr(cls, "Config") or not hasattr(cls.Config, "name"):
             raise ImproperlyConfigured(
                 "The class should define a Config class with"
@@ -236,7 +237,7 @@ class VectorBaseDocument(BaseModel, Generic[T], ABC):
         return cls.Config.name
 
     @classmethod
-    def get_use_vector_index(cls: Type[T]) -> bool:
+    def get_use_vector_index(cls: type[T]) -> bool:
         if not hasattr(cls, "Config") or not hasattr(cls.Config, "use_vector_index"):
             return True
 
@@ -244,20 +245,20 @@ class VectorBaseDocument(BaseModel, Generic[T], ABC):
 
     @classmethod
     def group_by_class(
-        cls: Type["VectorBaseDocument"], documents: list["VectorBaseDocument"]
-    ) -> Dict["VectorBaseDocument", list["VectorBaseDocument"]]:
+        cls: type["VectorBaseDocument"], documents: list["VectorBaseDocument"]
+    ) -> dict["VectorBaseDocument", list["VectorBaseDocument"]]:
         return cls._group_by(documents, selector=lambda doc: doc.__class__)
 
     @classmethod
     def group_by_category(
-        cls: Type[T], documents: list[T]
-    ) -> Dict[DataCategory, list[T]]:
+        cls: type[T], documents: list[T]
+    ) -> dict[DataCategory, list[T]]:
         return cls._group_by(documents, selector=lambda doc: doc.get_category())
 
     @classmethod
     def _group_by(
-        cls: Type[T], documents: list[T], selector: Callable[[T], Any]
-    ) -> Dict[Any, list[T]]:
+        cls: type[T], documents: list[T], selector: Callable[[T], Any]
+    ) -> dict[Any, list[T]]:
         grouped = {}
         for doc in documents:
             key = selector(doc)
@@ -270,7 +271,7 @@ class VectorBaseDocument(BaseModel, Generic[T], ABC):
 
     @classmethod
     def collection_name_to_class(
-        cls: Type["VectorBaseDocument"], collection_name: str
+        cls: type["VectorBaseDocument"], collection_name: str
     ) -> type["VectorBaseDocument"]:
         for subclass in cls.__subclasses__():
             try:
@@ -287,7 +288,7 @@ class VectorBaseDocument(BaseModel, Generic[T], ABC):
         raise ValueError(f"No subclass found for collection name: {collection_name}")
 
     @classmethod
-    def _has_class_attribute(cls: Type[T], attribute_name: str) -> bool:
+    def _has_class_attribute(cls: type[T], attribute_name: str) -> bool:
         if attribute_name in cls.__annotations__:
             return True
 

@@ -21,17 +21,11 @@ class EmbeddedChunk(VectorBaseDocument, ABC):
         blocks = []
         for i, chunk in enumerate(chunks, start=1):
             blocks.append(
-                "Chunk {i}:\n"
-                "Type: {type_}\n"
-                "Platform: {platform}\n"
-                "Author: {author}\n"
-                "Content: {content}\n".format(
-                    i=i,
-                    type_=chunk.__class__.__name__,
-                    platform=chunk.platform,
-                    author=chunk.author_full_name,
-                    content=chunk.content,
-                )
+                f"Chunk {i}:\n"
+                f"Type: {chunk.__class__.__name__}\n"
+                f"Platform: {chunk.platform}\n"
+                f"Author: {chunk.author_full_name}\n"
+                f"Content: {chunk.content}\n"
             )
         return "\n".join(blocks)
 

@@ -1,8 +1,8 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Annotated
 
 from loguru import logger
 from qdrant_client.http import exceptions
-from typing_extensions import Annotated
 from zenml import step
 
 from core.domain.base.nosql import NoSQLBaseDocument

@@ -46,7 +46,7 @@ class GithubCrawler(BaseCrawler):
                     if file.endswith(self._ignore):
                         continue
                     file_path = os.path.join(dir, file)  # noqa: PTH118
-                    with open(os.path.join(root, file), "r", errors="ignore") as f:  # noqa: PTH123, PTH118
+                    with open(os.path.join(root, file), errors="ignore") as f:  # noqa: PTH123, PTH118
                         tree[file_path] = f.read().replace(" ", "")
 
             user = kwargs["user"]

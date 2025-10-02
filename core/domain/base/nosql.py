@@ -1,9 +1,9 @@
 import uuid
 from abc import ABC
-from typing import Generic, Type, TypeVar
+from typing import Generic, TypeVar
 
 from loguru import logger
-from pydantic import BaseModel, UUID4, Field
+from pydantic import UUID4, BaseModel, Field
 from pymongo import errors
 
 from core.domain.exceptions import ImproperlyConfigured
@@ -28,7 +28,7 @@ class NoSQLBaseDocument(BaseModel, Generic[T], ABC):
         return hash(self.id)
 
     @classmethod
-    def from_mongo(cls: Type[T], data: dict) -> T:
+    def from_mongo(cls: type[T], data: dict) -> T:
         """Convert "_id" (str object) into "id" (UUID object)."""
 
         if not data:
@@ -68,7 +68,7 @@ class NoSQLBaseDocument(BaseModel, Generic[T], ABC):
             return None
 
     @classmethod
-    def get_or_create(cls: Type[T], **filter_options) -> T:
+    def get_or_create(cls: type[T], **filter_options) -> T:
         collection = _database[cls.get_collection_name()]
         try:
             instance = collection.find_one(filter_options)
@@ -87,7 +87,7 @@ class NoSQLBaseDocument(BaseModel, Generic[T], ABC):
             raise
 
     @classmethod
-    def bulk_insert(cls: Type[T], documents: list[T], **kwargs) -> bool:
+    def bulk_insert(cls: type[T], documents: list[T], **kwargs) -> bool:
         collection = _database[cls.get_collection_name()]
         try:
             collection.insert_many(doc.to_mongo(**kwargs) for doc in documents)
@@ -99,7 +99,7 @@ class NoSQLBaseDocument(BaseModel, Generic[T], ABC):
             return False
 
     @classmethod
-    def find(cls: Type[T], **filter_options) -> T | None:
+    def find(cls: type[T], **filter_options) -> T | None:
         collection = _database[cls.get_collection_name()]
         try:
             instance = collection.find_one(filter_options)
@@ -113,7 +113,7 @@ class NoSQLBaseDocument(BaseModel, Generic[T], ABC):
             return None
 
     @classmethod
-    def bulk_find(cls: Type[T], **filter_options) -> list[T]:
+    def bulk_find(cls: type[T], **filter_options) -> list[T]:
         collection = _database[cls.get_collection_name()]
         try:
             instances = collection.find(filter_options)
@@ -128,7 +128,7 @@ class NoSQLBaseDocument(BaseModel, Generic[T], ABC):
             return []
 
     @classmethod
-    def get_collection_name(cls: Type[T]) -> str:
+    def get_collection_name(cls: type[T]) -> str:
         if not hasattr(cls, "Settings") or not hasattr(cls.Settings, "name"):
             raise ImproperlyConfigured(
                 "Document should define an Settings configuration class with the name of the collection."

@@ -1,7 +1,6 @@
-from typing import Any
+from typing import Annotated, Any
 
 from pydantic import BaseModel
-from typing_extensions import Annotated
 from zenml import get_step_context, step
 
 

@@ -62,13 +62,45 @@ flake8 = "^7.3.0"
 ruff = "^0.4.9"
 pre-commit = "^3.7.1" # pre-commit run --all-files
 
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+indent-width = 4
+exclude = [
+  ".venv", "venv", "env",
+  "build", "dist",
+  ".mypy_cache", ".ruff_cache", ".pytest_cache",
+]
+
+[tool.ruff.format]
+# Like Black, respect magic trailing commas.
+skip-magic-trailing-comma = false
+
+# Like Black, automatically detect the appropriate line ending.
+line-ending = "auto"
+
+[tool.ruff.lint]
+# Core, fast, high-signal rule sets:
+select = [
+  "E",   # pycodestyle errors
+  "F",   # pyflakes
+  "I",   # isort (import order)
+  "B",   # flake8-bugbear (common pitfalls)
+  "UP",  # pyupgrade (modernize syntax)
+]
+# Let the formatter handle long lines; don’t double-warn:
+ignore = ["E501"]
+# Allow Ruff to auto-fix everything it safely can:
+fixable = ["ALL"]
+
 [tool.poe.tasks]
 # Simple demo
 hello = "echo 'Hello from Poe the Poet 👋'"
 
 # Common Python workflows
 lint = "flake8 ."
-format = "black ."
+format = "ruff format ." # "black ."
 test = "pytest" # pytest -q --tb=short --disable-warnings
 start = "python main.py"
 
