@@ -16,16 +16,12 @@ from core.settings import settings
 
 class StopOnSequences(StoppingCriteria):
     def __init__(self, stop_sequences: list[str], tokenizer: Any, prompt_len: int):
-        self.stop_token_ids: list[list[int]] = [
-            tokenizer.encode(s, add_special_tokens=False) for s in stop_sequences
-        ]
+        self.stop_token_ids: list[list[int]] = [tokenizer.encode(s, add_special_tokens=False) for s in stop_sequences]
         # Filter out empty encodings just in case
         self.stop_token_ids = [ids for ids in self.stop_token_ids if len(ids) > 0]
         self.prompt_len = prompt_len
 
-    def __call__(
-        self, input_ids: torch.LongTensor, scores: torch.FloatTensor, **kwargs
-    ) -> bool:
+    def __call__(self, input_ids: torch.LongTensor, scores: torch.FloatTensor, **kwargs) -> bool:
         # Expect batch size 1; assert to avoid silent misuse
         if input_ids.shape[0] != 1:
             raise ValueError("StopOnSequences currently supports batch_size == 1")
@@ -36,9 +32,7 @@ class StopOnSequences(StoppingCriteria):
             return False
         for ids in self.stop_token_ids:
             L = len(ids)
-            if L <= gen_len and torch.equal(
-                seq[-L:], torch.tensor(ids, device=seq.device)
-            ):
+            if L <= gen_len and torch.equal(seq[-L:], torch.tensor(ids, device=seq.device)):
                 return True
         return False
 
@@ -75,8 +69,7 @@ class LLMInferenceTransformersLocal(Inference):
             elif self._device == "cuda":
                 self._dtype = (
                     torch.bfloat16
-                    if hasattr(torch.cuda, "is_bf16_supported")
-                    and torch.cuda.is_bf16_supported()
+                    if hasattr(torch.cuda, "is_bf16_supported") and torch.cuda.is_bf16_supported()
                     else torch.float16
                 )
             else:
@@ -84,15 +77,11 @@ class LLMInferenceTransformersLocal(Inference):
         else:
             self._dtype = getattr(torch, torch_dtype)
 
-        self._attn_impl = (
-            attn_implementation  # e.g. 'triton' or 'flash_attention_2' or None
-        )
+        self._attn_impl = attn_implementation  # e.g. 'triton' or 'flash_attention_2' or None
 
         # Load (once per process), then bind to instance fields expected by the base class
         if type(self)._shared_model is None:
-            logger.info(
-                f"Loading model '{self.model_id}' on device={self._device}, dtype={self._dtype} ..."
-            )
+            logger.info(f"Loading model '{self.model_id}' on device={self._device}, dtype={self._dtype} ...")
             load_kwargs = {
                 "torch_dtype": self._dtype,
                 "low_cpu_mem_usage": low_cpu_mem_usage,
@@ -101,9 +90,7 @@ class LLMInferenceTransformersLocal(Inference):
                 load_kwargs["attn_implementation"] = self._attn_impl
 
             trust_remote_code = True
-            tokenizer = AutoTokenizer.from_pretrained(
-                self.model_id, use_fast=True, trust_remote_code=trust_remote_code
-            )
+            tokenizer = AutoTokenizer.from_pretrained(self.model_id, use_fast=True, trust_remote_code=trust_remote_code)
             model = AutoModelForCausalLM.from_pretrained(
                 self.model_id, trust_remote_code=trust_remote_code, **load_kwargs
             )
@@ -123,9 +110,7 @@ class LLMInferenceTransformersLocal(Inference):
         self.model = type(self)._shared_model
         self.tokenizer = type(self)._shared_tokenizer
 
-        self.payload: dict[str, Any] = (
-            default_payload if default_payload else self._default_payload()
-        )
+        self.payload: dict[str, Any] = default_payload if default_payload else self._default_payload()
 
     def _default_payload(self) -> dict[str, Any]:
         return {
@@ -141,9 +126,7 @@ class LLMInferenceTransformersLocal(Inference):
             },
         }
 
-    def set_payload(
-        self, inputs: str, parameters: dict[str, Any] | None = None
-    ) -> None:
+    def set_payload(self, inputs: str, parameters: dict[str, Any] | None = None) -> None:
         logger.debug(f"Setting payload: ##### {inputs}")
         self.payload["inputs"] = inputs
         if parameters:
@@ -209,13 +192,9 @@ class LLMInferenceTransformersLocal(Inference):
         return_full_text: bool = bool(params.get("return_full_text", False))
         full_output_tokens = outputs[0]
         if return_full_text:
-            decoded = self.tokenizer.decode(
-                full_output_tokens, skip_special_tokens=True
-            )
+            decoded = self.tokenizer.decode(full_output_tokens, skip_special_tokens=True)
         else:
-            decoded = self.tokenizer.decode(
-                full_output_tokens[prompt_len:], skip_special_tokens=True
-            )
+            decoded = self.tokenizer.decode(full_output_tokens[prompt_len:], skip_special_tokens=True)
 
         # --- Trim trailing stop sequence (from what we actually return) ---
         if stop_sequences and decoded:

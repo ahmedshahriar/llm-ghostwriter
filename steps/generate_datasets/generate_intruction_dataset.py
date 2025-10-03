@@ -10,9 +10,7 @@ from core.domain.types import DataCategory
 
 @step
 def generate_instruction_dataset(
-    prompts: Annotated[
-        dict[DataCategory, list[GenerateDatasetSamplesPrompt]], "prompts"
-    ],
+    prompts: Annotated[dict[DataCategory, list[GenerateDatasetSamplesPrompt]], "prompts"],
     test_split_size: Annotated[float, "test_split_size"],
     mock: Annotated[bool, "mock_generation"] = False,
 ) -> Annotated[
@@ -37,13 +35,9 @@ def generate_instruction_dataset(
 def _get_metadata_instruct_dataset(datasets: InstructTrainTestSplit) -> dict[str, Any]:
     instruct_dataset_categories = list(datasets.train.keys())
     train_num_samples = {
-        category: instruct_dataset.num_samples
-        for category, instruct_dataset in datasets.train.items()
+        category: instruct_dataset.num_samples for category, instruct_dataset in datasets.train.items()
     }
-    test_num_samples = {
-        category: instruct_dataset.num_samples
-        for category, instruct_dataset in datasets.test.items()
-    }
+    test_num_samples = {category: instruct_dataset.num_samples for category, instruct_dataset in datasets.test.items()}
 
     return {
         "data_categories": instruct_dataset_categories,

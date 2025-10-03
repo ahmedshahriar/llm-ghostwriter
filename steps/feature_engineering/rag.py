@@ -30,16 +30,12 @@ def chunk_and_embed(
             batched_embedded_chunks = EmbeddingDispatcher.dispatch(batched_chunks)
             embedded_chunks.extend(batched_embedded_chunks)
 
-    metadata["embedding"] = _add_embeddings_metadata(
-        embedded_chunks, metadata["embedding"]
-    )
+    metadata["embedding"] = _add_embeddings_metadata(embedded_chunks, metadata["embedding"])
     metadata["num_chunks"] = total_raw_chunks
     metadata["num_embedded_chunks"] = len(embedded_chunks)
 
     step_context = get_step_context()
-    step_context.add_output_metadata(
-        output_name="embedded_documents", metadata=metadata
-    )
+    step_context.add_output_metadata(output_name="embedded_documents", metadata=metadata)
 
     return embedded_chunks
 
@@ -62,9 +58,7 @@ def _add_chunks_metadata(chunks: list[Chunk], metadata: dict) -> dict:
     return metadata
 
 
-def _add_embeddings_metadata(
-    embedded_chunks: list[EmbeddedChunk], metadata: dict
-) -> dict:
+def _add_embeddings_metadata(embedded_chunks: list[EmbeddedChunk], metadata: dict) -> dict:
     for embedded_chunk in embedded_chunks:
         category = embedded_chunk.get_category()
         if category not in metadata:

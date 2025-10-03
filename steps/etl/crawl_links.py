@@ -10,9 +10,7 @@ from core.domain.documents import UserDocument
 
 
 @step
-def crawl_links(
-    user: UserDocument, links: list[str]
-) -> Annotated[list[str], "crawled_links"]:
+def crawl_links(user: UserDocument, links: list[str]) -> Annotated[list[str], "crawled_links"]:
     dispatcher = CrawlerDispatcher.build().register_github()
 
     logger.info(f"Starting to crawl {len(links)} link(s).")
@@ -33,9 +31,7 @@ def crawl_links(
     return links
 
 
-def _crawl_link(
-    dispatcher: CrawlerDispatcher, link: str, user: UserDocument
-) -> tuple[bool, str]:
+def _crawl_link(dispatcher: CrawlerDispatcher, link: str, user: UserDocument) -> tuple[bool, str]:
     crawler = dispatcher.get_crawler(link)
     crawler_domain = urlparse(link).netloc
 
@@ -52,9 +48,7 @@ def _crawl_link(
 def _add_to_metadata(metadata: dict, domain: str, successful_crawl: bool) -> dict:
     if domain not in metadata:
         metadata[domain] = {}
-    metadata[domain]["successful"] = (
-        metadata[domain].get("successful", 0) + successful_crawl
-    )
+    metadata[domain]["successful"] = metadata[domain].get("successful", 0) + successful_crawl
     metadata[domain]["total"] = metadata[domain].get("total", 0) + 1
 
     return metadata

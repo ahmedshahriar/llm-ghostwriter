@@ -23,11 +23,7 @@ class Settings(BaseSettings):
     TOP_P_INFERENCE: float = 0.90
     REPETITION_PENALTY: float = 1.05
     HF_MODEL_DEVICE: str = (
-        "cuda"
-        if torch.cuda.is_available()
-        else "mps"
-        if torch.backends.mps.is_available()
-        else "cpu"
+        "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     )
 
     # huggingface token
@@ -52,11 +48,7 @@ class Settings(BaseSettings):
     TEXT_EMBEDDING_MODEL_ID: str = "sentence-transformers/all-MiniLM-L6-v2"
     RERANKING_CROSS_ENCODER_MODEL_ID: str = "cross-encoder/ms-marco-MiniLM-L-4-v2"
     RAG_MODEL_DEVICE: str = (
-        "cuda"
-        if torch.cuda.is_available()
-        else "mps"
-        if torch.backends.mps.is_available()
-        else "cpu"
+        "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     )
 
     # uvicorn
@@ -71,9 +63,7 @@ class Settings(BaseSettings):
             "gpt-4.1-nano": 1_047_576,
         }.get(self.OPENAI_MODEL_ID, 128_000)
 
-        max_token_window = int(
-            official_max_token_window * 0.90
-        )  # Use 90% of the official max token window to be safe
+        max_token_window = int(official_max_token_window * 0.90)  # Use 90% of the official max token window to be safe
 
         return max_token_window
 

@@ -12,17 +12,13 @@ from .prompt_templates import QueryExpansionTemplate
 class QueryExpansion(RAGStep):
     @opik.track(name="QueryExpansion.generate")
     def generate(self, query: Query, expand_to_n: int) -> list[Query]:
-        assert (
-            expand_to_n > 0
-        ), f"'expand_to_n' should be greater than 0. Got {expand_to_n}."
+        assert expand_to_n > 0, f"'expand_to_n' should be greater than 0. Got {expand_to_n}."
 
         if self._mock:
             return [query for _ in range(expand_to_n)]
 
         query_expansion_template = QueryExpansionTemplate()
-        prompt = query_expansion_template.create_template(
-            expand_to_n - 1
-        )  # excluding the original prompt
+        prompt = query_expansion_template.create_template(expand_to_n - 1)  # excluding the original prompt
         # todo: handle token limit exceeded error
         # todo: localize the model initialization
         model = ChatOllama(model=settings.OLLAMA_MODEL_ID, temperature=0)
@@ -52,9 +48,7 @@ class QueryExpansion(RAGStep):
 
 # python -m core.application.rag.query_expansion
 if __name__ == "__main__":
-    query = Query.from_str(
-        "Write an article about the best types of advanced RAG methods."
-    )
+    query = Query.from_str("Write an article about the best types of advanced RAG methods.")
     query_expander = QueryExpansion()
     expanded_queries = query_expander.generate(query, expand_to_n=3)
     logger.info(f"Total {len(expanded_queries)} queries generated:")

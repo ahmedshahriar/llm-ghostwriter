@@ -12,9 +12,7 @@ embedding_model = EmbeddingModelSingleton()
 
 # This function splits the text into chunks based on character and token limits.
 def chunk_text(text: str, chunk_size: int = 500, chunk_overlap: int = 50) -> list[str]:
-    character_splitter = RecursiveCharacterTextSplitter(
-        separators=["\n\n"], chunk_size=chunk_size, chunk_overlap=0
-    )
+    character_splitter = RecursiveCharacterTextSplitter(separators=["\n\n"], chunk_size=chunk_size, chunk_overlap=0)
     text_split_by_characters = character_splitter.split_text(text)
 
     token_splitter = SentenceTransformersTokenTextSplitter(

@@ -11,9 +11,7 @@ class Reranker(RAGStep):
 
         self._model = CrossEncoderModelSingleton()
 
-    def generate(
-        self, query: Query, chunks: list[EmbeddedChunk], keep_top_k: int
-    ) -> list[EmbeddedChunk]:
+    def generate(self, query: Query, chunks: list[EmbeddedChunk], keep_top_k: int) -> list[EmbeddedChunk]:
         if self._mock:
             return chunks
 

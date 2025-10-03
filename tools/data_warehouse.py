@@ -41,16 +41,12 @@ def __export(data_dir: Path) -> None:
     __export_data_category(data_dir, UserDocument)
 
 
-def __export_data_category(
-    data_dir: Path, category_class: type[NoSQLBaseDocument]
-) -> None:
+def __export_data_category(data_dir: Path, category_class: type[NoSQLBaseDocument]) -> None:
     data = category_class.bulk_find()
     serialized_data = [d.to_mongo() for d in data]
     export_file = data_dir / f"{category_class.__name__}.json"
 
-    logger.info(
-        f"Exporting {len(serialized_data)} items of {category_class.__name__} to {export_file}..."
-    )
+    logger.info(f"Exporting {len(serialized_data)} items of {category_class.__name__} to {export_file}...")
     try:
         with open(export_file, "w", encoding="utf-8") as f:
             json.dump(serialized_data, f)

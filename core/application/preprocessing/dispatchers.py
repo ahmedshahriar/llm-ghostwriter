@@ -42,9 +42,9 @@ class CleaningDispatcher:
         handler = cls.factory.create_handler(data_category)
         clean_model = handler.clean(data_model)
 
-        logger.bind(
-            data_category=data_category, cleaned_content_len=len(clean_model.content)
-        ).info("Document cleaned successfully.")
+        logger.bind(data_category=data_category, cleaned_content_len=len(clean_model.content)).info(
+            "Document cleaned successfully."
+        )
 
         return clean_model
 
@@ -110,9 +110,7 @@ class EmbeddingDispatcher:
             return []
 
         data_category = data_model[0].get_category()
-        assert all(
-            dm.get_category() == data_category for dm in data_model
-        ), "Data models must be of the same category."
+        assert all(dm.get_category() == data_category for dm in data_model), "Data models must be of the same category."
         handler = cls.factory.create_handler(data_category)
 
         embedded_chunk_model = handler.embed_batch(data_model)

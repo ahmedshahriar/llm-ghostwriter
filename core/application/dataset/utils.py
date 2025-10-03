@@ -27,14 +27,8 @@ def create_instruct_train_test_split(
             train_samples_dicts, test_samples_dicts = train_test_split(
                 samples_dicts, test_size=test_size, random_state=random_state
             )
-            train_samples = [
-                InstructDatasetSample(**sample_dict)
-                for sample_dict in train_samples_dicts
-            ]
-            test_samples = [
-                InstructDatasetSample(**sample_dict)
-                for sample_dict in test_samples_dicts
-            ]
+            train_samples = [InstructDatasetSample(**sample_dict) for sample_dict in train_samples_dicts]
+            test_samples = [InstructDatasetSample(**sample_dict) for sample_dict in test_samples_dicts]
         else:
             train_samples = []
             test_samples = []
@@ -45,9 +39,7 @@ def create_instruct_train_test_split(
         train_data[category] = train_dataset
         test_data[category] = test_dataset
 
-    return InstructTrainTestSplit(
-        train=train_data, test=test_data, test_split_size=test_size
-    )
+    return InstructTrainTestSplit(train=train_data, test=test_data, test_split_size=test_size)
 
 
 def create_preference_train_test_split(
@@ -64,14 +56,8 @@ def create_preference_train_test_split(
             train_samples_dicts, test_samples_dicts = train_test_split(
                 samples_dicts, test_size=test_size, random_state=random_state
             )
-            train_samples = [
-                PreferenceDatasetSample(**sample_dict)
-                for sample_dict in train_samples_dicts
-            ]
-            test_samples = [
-                PreferenceDatasetSample(**sample_dict)
-                for sample_dict in test_samples_dicts
-            ]
+            train_samples = [PreferenceDatasetSample(**sample_dict) for sample_dict in train_samples_dicts]
+            test_samples = [PreferenceDatasetSample(**sample_dict) for sample_dict in test_samples_dicts]
         else:
             train_samples = []
             test_samples = []
@@ -82,9 +68,7 @@ def create_preference_train_test_split(
         train_data[category] = train_dataset
         test_data[category] = test_dataset
 
-    return PreferenceTrainTestSplit(
-        train=train_data, test=test_data, test_split_size=test_size
-    )
+    return PreferenceTrainTestSplit(train=train_data, test=test_data, test_split_size=test_size)
 
 
 def filter_short_answers(
@@ -96,9 +80,7 @@ def filter_short_answers(
     filtered_data = {}
     for category, dataset in data.items():
         filtered_dataset_samples = list(filter(is_long_enough, dataset.samples))
-        filtered_dataset = PreferenceDataset(
-            category=category, samples=filtered_dataset_samples
-        )
+        filtered_dataset = PreferenceDataset(category=category, samples=filtered_dataset_samples)
 
         filtered_data[category] = filtered_dataset
 
@@ -116,9 +98,7 @@ def filter_answer_format(
     filtered_data = {}
     for category, dataset in data.items():
         filtered_dataset_samples = list(filter(is_valid_format, dataset.samples))
-        filtered_dataset = PreferenceDataset(
-            category=category, samples=filtered_dataset_samples
-        )
+        filtered_dataset = PreferenceDataset(category=category, samples=filtered_dataset_samples)
 
         filtered_data[category] = filtered_dataset
 
