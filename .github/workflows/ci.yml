@@ -57,10 +57,12 @@ jobs:
 
       - name: Install packages
         run: |
-          poetry install
+          poetry install --no-root
           poetry self add 'poethepoet[poetry_plugin]'
 
       - name: Run tests
+        env:
+          DATABASE_NAME: test_db
         run: |
           echo "Running tests..."
           poetry poe test
