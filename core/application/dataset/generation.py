@@ -32,9 +32,9 @@ Provide your response in JSON format.
 
     @classmethod
     def get_system_prompt(cls) -> Prompt:
-        assert cls.dataset_type is not None, (
-            "Dataset type must be set before calling get_system_prompt()"
-        )
+        assert (
+            cls.dataset_type is not None
+        ), "Dataset type must be set before calling get_system_prompt()"
 
         dataset_format = (
             "instruction-answer pairs"
@@ -70,9 +70,9 @@ Provide your response in JSON format.
 
     @classmethod
     def get_prompt(cls, document: CleanedDocument) -> GenerateDatasetSamplesPrompt:
-        assert cls.prompt_template_str is not None, (
-            "Prompt template must be set before calling get_prompt()"
-        )
+        assert (
+            cls.prompt_template_str is not None
+        ), "Prompt template must be set before calling get_prompt()"
 
         data_category = document.get_category()
 
@@ -107,9 +107,9 @@ Provide your response in JSON format.
         test_size: float = 0.2,
         mock: bool = False,
     ) -> TrainTestSplit:
-        assert cls.dataset_type is not None, (
-            "Dataset type must be set before calling generate()"
-        )
+        assert (
+            cls.dataset_type is not None
+        ), "Dataset type must be set before calling generate()"
 
         def _to_langchain(
             prompt: GenerateDatasetSamplesPrompt,
@@ -126,9 +126,9 @@ Provide your response in JSON format.
                 responses=[constants.get_mocked_response(cls.dataset_type)]
             )
         else:
-            assert settings.OPENAI_API_KEY is not None, (
-                "OpenAI API key must be set to generate datasets"
-            )
+            assert (
+                settings.OPENAI_API_KEY is not None
+            ), "OpenAI API key must be set to generate datasets"
 
             llm = ChatOpenAI(
                 model=settings.OPENAI_MODEL_ID,

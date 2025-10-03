@@ -8,11 +8,12 @@ exclude: |
 
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.13.2
+    rev: v0.4.10
     hooks:
       - id: ruff
-        args: [--fix]       # auto-fix cheap issues / safe fixes
+#        args: [--fix]       # auto-fix cheap issues / safe fixes
       - id: ruff-format     # black-compatible formatter
+        args: [--check]
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0

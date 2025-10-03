@@ -91,9 +91,9 @@ def main(
     if run_etl:
         run_args_etl = {}
         pipeline_args["config_path"] = root_dir / "configs" / etl_config_filename
-        assert pipeline_args["config_path"].exists(), (
-            f"Config file not found: {pipeline_args['config_path']}"
-        )
+        assert pipeline_args[
+            "config_path"
+        ].exists(), f"Config file not found: {pipeline_args['config_path']}"
         pipeline_args["run_name"] = (
             f"digital_data_etl_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
         )
@@ -107,9 +107,9 @@ def main(
         pipeline_args["config_path"] = (
             root_dir / "configs" / "export_artifact_to_json.yaml"
         )
-        assert pipeline_args["config_path"].exists(), (
-            f"Config file not found: {pipeline_args['config_path']}"
-        )
+        assert pipeline_args[
+            "config_path"
+        ].exists(), f"Config file not found: {pipeline_args['config_path']}"
         pipeline_args["run_name"] = (
             f"export_artifact_to_json_run_{dt.now().strftime('%Y_%m_%d_%H_%M_%S')}"
         )
