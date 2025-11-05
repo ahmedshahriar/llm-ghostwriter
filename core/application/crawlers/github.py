@@ -24,7 +24,7 @@ class GithubCrawler(BaseCrawler):
 
             return
 
-        logger.info(f"Starting scrapping GitHub repository: {link}")
+        logger.info(f"Starting crawling GitHub repository: {link}")
 
         repo_name = link.rstrip("/").split("/")[-1]
 
@@ -65,4 +65,4 @@ class GithubCrawler(BaseCrawler):
         finally:
             shutil.rmtree(local_temp)
 
-        logger.info(f"Finished scrapping GitHub repository: {link}")
+        logger.info(f"Finished crawling GitHub repository: {link}")

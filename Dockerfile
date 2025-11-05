@@ -14,7 +14,6 @@ RUN apt-get update -y \
     && apt-get install -y --no-install-recommends build-essential \
     gcc \
     python3-dev \
-    build-essential \
     libglib2.0-dev \
     libnss3-dev \
     && apt-get clean \
