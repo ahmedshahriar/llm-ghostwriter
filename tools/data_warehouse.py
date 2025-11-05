@@ -7,8 +7,6 @@ from loguru import logger
 from core.domain.base.nosql import NoSQLBaseDocument
 from core.domain.documents import (
     ArticleDocument,
-    PostDocument,
-    RepositoryDocument,
     UserDocument,
 )
 
@@ -36,8 +34,9 @@ def __export(data_dir: Path) -> None:
     data_dir.mkdir(parents=True, exist_ok=True)
 
     __export_data_category(data_dir, ArticleDocument)
-    __export_data_category(data_dir, PostDocument)
-    __export_data_category(data_dir, RepositoryDocument)
+    # todo: enable other document exports later
+    # __export_data_category(data_dir, PostDocument)
+    # __export_data_category(data_dir, RepositoryDocument)
     __export_data_category(data_dir, UserDocument)
 
 
