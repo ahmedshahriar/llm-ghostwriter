@@ -1,6 +1,4 @@
 # file directory
-backup
-quick_links.md
 .DS_Store
 ._.DS_Store
 **/.DS_Store
@@ -228,3 +226,6 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Local
+backup
