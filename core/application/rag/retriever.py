@@ -9,8 +9,6 @@ from core.application.preprocessing.dispatchers import EmbeddingDispatcher
 from core.domain.embedded_chunks import (
     EmbeddedArticleChunk,
     EmbeddedChunk,
-    EmbeddedPostChunk,
-    EmbeddedRepositoryChunk,
 )
 from core.domain.queries import EmbeddedQuery, Query
 
@@ -84,12 +82,14 @@ class ContextRetriever:
             )
 
         embedded_query: EmbeddedQuery = EmbeddingDispatcher.dispatch(query)
-
-        post_chunks = _search_data_category(EmbeddedPostChunk, embedded_query)
+        # todo: enable other data categories later
+        # post_chunks = _search_data_category(EmbeddedPostChunk, embedded_query)
         articles_chunks = _search_data_category(EmbeddedArticleChunk, embedded_query)
-        repositories_chunks = _search_data_category(EmbeddedRepositoryChunk, embedded_query)
+        # repositories_chunks = _search_data_category(EmbeddedRepositoryChunk, embedded_query)
 
-        retrieved_chunks = post_chunks + articles_chunks + repositories_chunks
+        # todo: enable other data categories later
+        # retrieved_chunks = post_chunks + articles_chunks + repositories_chunks
+        retrieved_chunks = articles_chunks
 
         return retrieved_chunks
 
