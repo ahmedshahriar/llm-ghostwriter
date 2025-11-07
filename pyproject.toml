@@ -106,6 +106,9 @@ test = "pytest" # pytest -q --tb=short --disable-warnings
 start = "python main.py"
 
 # Data pipelines
+# replace with custom config filenames as needed
+# the crawled data of the authors used for this project are collected from publicly available sources on the internet, respecting their terms of service and robots.txt files.
+# these data are used for educational purposes only.
 run-digital-data-etl-huyen = "poetry run python -m tools.run --run-etl --no-cache --etl-config-filename digital_data_etl_huyen-chip.yaml"
 run-digital-data-etl-jay = "poetry run python -m tools.run --run-etl --no-cache --etl-config-filename digital_data_etl_jay_alammar.yaml"
 run-digital-data-etl = [
