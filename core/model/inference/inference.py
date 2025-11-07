@@ -17,16 +17,13 @@ from core.settings import settings
 class StopOnSequences(StoppingCriteria):
     def __init__(self, stop_sequences: list[str], tokenizer: Any, prompt_len: int):
         self.stop_token_ids: list[list[int]] = [tokenizer.encode(s, add_special_tokens=False) for s in stop_sequences]
-        # Filter out empty encodings just in case
         self.stop_token_ids = [ids for ids in self.stop_token_ids if len(ids) > 0]
         self.prompt_len = prompt_len
 
     def __call__(self, input_ids: torch.LongTensor, scores: torch.FloatTensor, **kwargs) -> bool:
-        # Expect batch size 1; assert to avoid silent misuse
         if input_ids.shape[0] != 1:
             raise ValueError("StopOnSequences currently supports batch_size == 1")
         seq = input_ids[0]
-        # Only check the generated portion (after the prompt)
         gen_len = seq.shape[0] - self.prompt_len
         if gen_len <= 0:
             return False
@@ -40,7 +37,6 @@ class StopOnSequences(StoppingCriteria):
 class LLMInferenceTransformersLocal(Inference):
     """Huggingface Transformers local model inference"""
 
-    # per-process shared cache (avoids reloading)
     _shared_model = None
     _shared_tokenizer = None
 
@@ -53,19 +49,15 @@ class LLMInferenceTransformersLocal(Inference):
         attn_implementation: str | None = None,
         default_payload: dict[str, Any] | None = None,
     ) -> None:
-        super().__init__()  # base sets self.model = None
-        if AutoModelForCausalLM is None or AutoTokenizer is None or torch is None:
-            raise RuntimeError(
-                "Install PyTorch and Transformers: e.g., pip install 'torch>=2.3.0' 'transformers>=4.44.0' 'accelerate>=0.33.0'"
-            )
+        super().__init__()
 
         self.model_id = model_id or settings.HUGGINGFACE_INFERENCE_MODEL_ID
 
-        # Device & dtype
+        # --- Device & dtype (safer defaults on MPS) ---
         self._device = device or settings.HF_MODEL_DEVICE
         if torch_dtype is None:
             if self._device == "mps":
-                self._dtype = torch.float16
+                self._dtype = torch.float32  # avoid MPS + fp16 allocator crashes
             elif self._device == "cuda":
                 self._dtype = (
                     torch.bfloat16
@@ -77,23 +69,28 @@ class LLMInferenceTransformersLocal(Inference):
         else:
             self._dtype = getattr(torch, torch_dtype)
 
-        self._attn_impl = attn_implementation  # e.g. 'triton' or 'flash_attention_2' or None
+        self._attn_impl = attn_implementation  # only applied on CUDA below
 
-        # Load (once per process), then bind to instance fields expected by the base class
+        # --- Lazy shared load ---
         if type(self)._shared_model is None:
             logger.info(f"Loading model '{self.model_id}' on device={self._device}, dtype={self._dtype} ...")
-            load_kwargs = {
-                "torch_dtype": self._dtype,
-                "low_cpu_mem_usage": low_cpu_mem_usage,
-            }
-            if self._attn_impl:
-                load_kwargs["attn_implementation"] = self._attn_impl
 
             trust_remote_code = True
             tokenizer = AutoTokenizer.from_pretrained(self.model_id, use_fast=True, trust_remote_code=trust_remote_code)
-            model = AutoModelForCausalLM.from_pretrained(
-                self.model_id, trust_remote_code=trust_remote_code, **load_kwargs
-            )
+            # Ensure there is a pad token; still pass attention_mask at generate time
+            if tokenizer.pad_token_id is None:
+                tokenizer.pad_token = tokenizer.eos_token
+
+            load_kwargs = {
+                "torch_dtype": self._dtype,
+                "low_cpu_mem_usage": low_cpu_mem_usage,
+                "trust_remote_code": trust_remote_code,
+            }
+            # Do not force attention impl except on CUDA
+            if self._attn_impl and self._device == "cuda":
+                load_kwargs["attn_implementation"] = self._attn_impl
+
+            model = AutoModelForCausalLM.from_pretrained(self.model_id, **load_kwargs)
 
             if self._device == "mps":
                 model = model.to(self._dtype).to("mps")
@@ -106,7 +103,6 @@ class LLMInferenceTransformersLocal(Inference):
             type(self)._shared_model = model
             type(self)._shared_tokenizer = tokenizer
 
-        # IMPORTANT: assign to instance attributes, not properties
         self.model = type(self)._shared_model
         self.tokenizer = type(self)._shared_tokenizer
 
@@ -157,38 +153,37 @@ class LLMInferenceTransformersLocal(Inference):
         params: dict[str, Any] = self.payload.get("parameters", {}) or {}
         gen_config = self._build_generation_config(params)
 
-        # --- Tokenize prompt ---
-        input_ids = self.tokenizer(prompt, return_tensors="pt").input_ids
+        # --- Tokenize prompt (explicit attention_mask) ---
+        enc = self.tokenizer(prompt, return_tensors="pt", add_special_tokens=True)
+        input_ids = enc.input_ids
+        attention_mask = enc.attention_mask if "attention_mask" in enc else torch.ones_like(input_ids)
+
         if self._device in ("mps", "cuda"):
             input_ids = input_ids.to(self._device)
+            attention_mask = attention_mask.to(self._device)
+
         prompt_len = input_ids.shape[1]
 
-        # --- Optional stop sequences (as StoppingCriteria) ---
+        # --- Optional stop sequences ---
         stop_sequences = params.get("stop", []) or []
         stopping_criteria = None
         if stop_sequences:
-            # Assumes your StopOnSequences class is defined as in your latest snippet
             stopping_criteria = StoppingCriteriaList(
-                [
-                    StopOnSequences(
-                        stop_sequences=stop_sequences,
-                        tokenizer=self.tokenizer,
-                        prompt_len=prompt_len,
-                    )
-                ]
+                [StopOnSequences(stop_sequences=stop_sequences, tokenizer=self.tokenizer, prompt_len=prompt_len)]
             )
 
         # --- Generate ---
-        with torch.no_grad():
+        with torch.inference_mode():
             outputs = self.model.generate(
                 input_ids=input_ids,
+                attention_mask=attention_mask,  # <-- fix: always pass mask
                 generation_config=gen_config,
                 stopping_criteria=stopping_criteria,
-                pad_token_id=self.tokenizer.eos_token_id,
-                eos_token_id=self.tokenizer.eos_token_id,  # keep EOS stopping too
+                pad_token_id=self.tokenizer.pad_token_id,  # <-- prefer real pad token id
+                eos_token_id=self.tokenizer.eos_token_id,
             )
 
-        # --- Decode according to return_full_text ---
+        # --- Decode ---
         return_full_text: bool = bool(params.get("return_full_text", False))
         full_output_tokens = outputs[0]
         if return_full_text:
@@ -196,9 +191,8 @@ class LLMInferenceTransformersLocal(Inference):
         else:
             decoded = self.tokenizer.decode(full_output_tokens[prompt_len:], skip_special_tokens=True)
 
-        # --- Trim trailing stop sequence (from what we actually return) ---
+        # --- Trim trailing stop seq if present ---
         if stop_sequences and decoded:
-            # trim the longest matching stop first (handles overlaps)
             for s in sorted(stop_sequences, key=len, reverse=True):
                 if s and decoded.endswith(s):
                     decoded = decoded[: -len(s)]
