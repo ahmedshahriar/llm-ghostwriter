@@ -1,6 +1,6 @@
 from loguru import logger
 
-from core.model.inference.inference import LLMInferenceTransformersLocal
+from core.model.inference.inference import LLMInferenceTransformers
 from core.model.inference.run import InferenceExecutor
 from core.settings import settings
 
@@ -19,7 +19,7 @@ Cover: overview, install, minimal code sample, serverless vs endpoint, streaming
 ### Response:
 """
     logger.info(f"Running inference for text: '{text}'")
-    llm = LLMInferenceTransformersLocal(
+    llm = LLMInferenceTransformers(
         model_id=settings.HUGGINGFACE_INFERENCE_MODEL_ID,
     )
     answer = InferenceExecutor(llm, text).execute()

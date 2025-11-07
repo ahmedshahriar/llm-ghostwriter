@@ -228,4 +228,10 @@ marimo/_lsp/
 __marimo__/
 
 # Local
-backup
+assets/
+backup/
+configs/feature_engineering.yaml
+configs/digital_data_etl_huyen-chip.yaml
+configs/digital_data_etl_jay_alammar.yaml
+output/
+tests/payloads/payload.json

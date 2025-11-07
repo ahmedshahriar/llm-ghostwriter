@@ -18,6 +18,7 @@ class SelfQuery(RAGStep):
             return query
 
         prompt = SelfQueryTemplate().create_template()
+        # use either Ollama or OpenAI model
         model = ChatOllama(model=settings.OLLAMA_MODEL_ID, temperature=0)
         # model = ChatOpenAI(model=settings.OPENAI_MODEL_ID,
         #                    api_key=settings.OPENAI_API_KEY,
@@ -40,7 +41,7 @@ class SelfQuery(RAGStep):
 
 # python -m core.application.rag.self_query
 if __name__ == "__main__":
-    query = Query.from_str("I am Huyen Chip. Write an article about the best types of advanced RAG methods.")
+    query = Query.from_str("I am <Author Name>. Write an article about the best types of advanced RAG methods.")
     self_query = SelfQuery()
     query = self_query.generate(query)
     logger.info(f"Extracted author_id: {query.author_id}")

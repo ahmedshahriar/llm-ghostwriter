@@ -21,6 +21,7 @@ class QueryExpansion(RAGStep):
         prompt = query_expansion_template.create_template(expand_to_n - 1)  # excluding the original prompt
         # todo: handle token limit exceeded error
         # todo: localize the model initialization
+        # use either Ollama or OpenAI model
         model = ChatOllama(model=settings.OLLAMA_MODEL_ID, temperature=0)
         # model = ChatOpenAI(model=settings.OPENAI_MODEL_ID,
         #                    api_key=settings.OPENAI_API_KEY,
