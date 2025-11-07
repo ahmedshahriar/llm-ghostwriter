@@ -1,4 +1,4 @@
-from .inference import LLMInferenceTransformersLocal
+from .inference import LLMInferenceTransformers
 from .run import InferenceExecutor
 
-__all__ = ["InferenceExecutor", "LLMInferenceTransformersLocal"]
+__all__ = ["InferenceExecutor", "LLMInferenceTransformers"]

@@ -34,7 +34,7 @@ class StopOnSequences(StoppingCriteria):
         return False
 
 
-class LLMInferenceTransformersLocal(Inference):
+class LLMInferenceTransformers(Inference):
     """Huggingface Transformers local model inference"""
 
     _shared_model = None
@@ -53,7 +53,6 @@ class LLMInferenceTransformersLocal(Inference):
 
         self.model_id = model_id or settings.HUGGINGFACE_INFERENCE_MODEL_ID
 
-        # --- Device & dtype (safer defaults on MPS) ---
         self._device = device or settings.HF_MODEL_DEVICE
         if torch_dtype is None:
             if self._device == "mps":

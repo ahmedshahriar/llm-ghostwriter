@@ -8,7 +8,7 @@ from core.application.rag.retriever import ContextRetriever
 from core.application.utils import misc
 from core.domain.embedded_chunks import EmbeddedChunk
 from core.infrastructure.opik_utils import configure_opik
-from core.model.inference import InferenceExecutor, LLMInferenceTransformersLocal
+from core.model.inference import InferenceExecutor, LLMInferenceTransformers
 
 configure_opik()
 
@@ -25,7 +25,7 @@ class QueryResponse(BaseModel):
 
 @opik.track
 def call_llm_service(query: str, context: str | None) -> str:
-    llm = LLMInferenceTransformersLocal(
+    llm = LLMInferenceTransformers(
         model_id=settings.HUGGINGFACE_INFERENCE_MODEL_ID,
     )
     answer = InferenceExecutor(llm, query, context).execute()

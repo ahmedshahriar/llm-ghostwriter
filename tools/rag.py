@@ -9,7 +9,7 @@ if __name__ == "__main__":
     set_verbose(True)
 
     query = """
-        My name is Huyen Chip.
+        My name is <author name>.
 
         Could you help me draft a LinkedIn post about Retrieval-Augmented Generation (RAG) systems?
         I’d like the post to highlight:

@@ -46,7 +46,7 @@ def __export(data_dir: Path) -> None:
     __export_data_category(data_dir, ArticleDocument)
     # todo: enable other document exports later
     # __export_data_category(data_dir, PostDocument)
-    # __export_data_category(data_dir, RepositoryDocument)
+    __export_data_category(data_dir, RepositoryDocument)
     __export_data_category(data_dir, UserDocument)
 
 
@@ -65,11 +65,11 @@ def __export_data_category(data_dir: Path, category_class: type[NoSQLBaseDocumen
 
 def __import(data_dir: Path) -> None:
     logger.info(f"Importing data warehouse from {data_dir}...")
-    assert data_dir.is_dir(), f"{data_dir} is not a directory or it doesn't exists."
+    assert data_dir.is_dir(), f"{data_dir} is not a directory or it doesn't exist."
 
     data_category_classes = {
         "ArticleDocument": ArticleDocument,
-        # todo : enable other document imports later
+        # todo: enable other document imports later
         # "PostDocument": PostDocument,
         "RepositoryDocument": RepositoryDocument,
         "UserDocument": UserDocument,

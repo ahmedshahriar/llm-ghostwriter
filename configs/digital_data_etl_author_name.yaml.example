@@ -1,0 +1,10 @@
+parameters:
+  user_full_name: John Doe # [First Name(s)] [Last Name]
+  links:
+    # blog Posts
+    - https://johndoe.blog/post1
+    - https://johndoe.blog/post2
+    # github Repositories
+    - https://github.com/johndoe/repo1
+    - https://github.com/johndoe/repo2
+    - https://github.com/johndoe/awesome-project
