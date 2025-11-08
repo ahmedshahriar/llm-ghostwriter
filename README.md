@@ -206,8 +206,8 @@ Here is the directory overview:
 
 ### Dependency Flow
 
-The code logic and imports flow as follows: `infrastructure` → `model` → `application` → `domain`.
-Each layer depends only on the layer(s) below it, ensuring clean separation and maintainability.
+The dependency flow proceeds inward: `infrastructure` depends on `model`, which depends on `application`, which depends on `domain`.
+Each outer layer depends only on the inner layers (e.g., infrastructure → model → application → domain), ensuring clean separation and maintainability.
 
                           ┌────────────────────────────┐
                           │        configs/            │
@@ -252,10 +252,6 @@ Each layer depends only on the layer(s) below it, ensuring clean separation and 
                         │            tests/             │
                         │   CI examples & validations   │
                         └───────────────────────────────┘
-
-[!NOTE]
-> **Execution flow:** `infrastructure` → `model` → `application` → `domain`.
-> **Import dependencies point inward:** `infrastructure` depends on `model/application/domain`, `model` depends on `application/domain`, `application` depends on `domain`, and `domain` is independent. (Imports are inward; the arrow above shows runtime/data flow, not import direction.)
 
 ### Configs (`configs/`)
 
