@@ -967,7 +967,7 @@ Example screenshots: RAG Trace Visualizations:
   <div style="text-align:center;">
     <img
       alt="opik-trace-RAG-context-search"
-      src="https://github.com/user-attachments/assets/60b9d6a7-d320-4fc7-b7db-2ff4600ec7f1"
+      src="https://github.com/user-attachments/assets/23d3b708-a91a-4490-b6ba-f4260bd8d314"
       style="width:90%; max-width:1078px; height:auto;"
     />
   </div>
@@ -1054,6 +1054,10 @@ With infrastructure up and `.env` configured, follow the steps below to run the 
 * Cloud-based training pipelines (AWS SageMaker/Azure ML) within ZenML cloud for automated deployment and scaling.
 * Advanced evaluation framework integrating human-in-the-loop feedback.
 * Enhanced RAG capabilities with multi-modal data sources.
+
+### Technical Debt
+- Strengthen domain independence by removing outward references.
+- Introduce thin ports for storage/vector services and wire them in the application.
 
 ## Disclaimer
 
