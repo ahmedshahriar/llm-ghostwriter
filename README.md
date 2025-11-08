@@ -206,8 +206,11 @@ Here is the directory overview:
 
 ### Dependency Flow
 
-The code logic and imports flow as follows: `infrastructure` → `model` → `application` → `domain`.
-Each layer depends only on the layer(s) below it, ensuring clean separation and maintainability.
+Source-code dependencies **only point inward** (outer → inner). Inner layers know nothing about outer ones—this is the core _"dependency rule"_ of DDD.
+- The `domain` layer is independent.
+- The `application` layer depends on `domain` and exposes use cases.
+- The `model` layer (LLM training/tuning/inference) may depend on `application` and `domain` as needed. *(Note: `model/` here refers to ML/LLM codes, not the DDD _"domain model"_.)*
+- The `infrastructure` layer depends on inner layers (`application`, `domain`, and, where applicable, `model`).
 
                           ┌────────────────────────────┐
                           │        configs/            │
@@ -252,10 +255,6 @@ Each layer depends only on the layer(s) below it, ensuring clean separation and 
                         │            tests/             │
                         │   CI examples & validations   │
                         └───────────────────────────────┘
-
-[!NOTE]
-> **Execution flow:** `infrastructure` → `model` → `application` → `domain`.
-> **Import dependencies point inward:** `infrastructure` depends on `model/application/domain`, `model` depends on `application/domain`, `application` depends on `domain`, and `domain` is independent. (Imports are inward; the arrow above shows runtime/data flow, not import direction.)
 
 ### Configs (`configs/`)
 
