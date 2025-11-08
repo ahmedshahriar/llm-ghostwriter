@@ -206,7 +206,7 @@ Here is the directory overview:
 
 ### Dependency Flow
 
-Source-code dependencies **only point inward** (outer → inner). Inner layers know nothing about outer ones—this is the core *“dependency rule”* of DDD ([DDD Reference, PDF](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf)). ([domainlanguage.com][1])
+Source-code dependencies **only point inward** (outer → inner). Inner layers know nothing about outer ones—this is the core *“dependency rule”* of DDD ([DDD Reference, PDF](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf)).
 
 - The `domain` layer is independent.
 - The `application` layer depends on `domain` and exposes use cases.
